@@ -12,7 +12,11 @@ import { serverFetchJson } from "@/lib/serverFetch";
 import { API_ROUTES } from "@/config/apiRoutes";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import StoreDetailPage from "@/app/(public)/store/[slug]/page";
 import type { Category, EcommerceProduct, PaginatedResponse, Store } from "@/types";
+import { storeSlugFromHostname } from "@/lib/storeHostname";
+import { isHawkeriPlatformHostname } from "@/lib/storeHostname";
 
 export const metadata: Metadata = {
   title: "Online Shopping in Bangladesh",
@@ -31,6 +35,9 @@ export const metadata: Metadata = {
       "Discover local sellers, marketplace stores, COD-friendly shopping and daily products on Hawkeri.",
   },
 };
+
+// Host-based store routing must be evaluated for every request.
+export const dynamic = "force-dynamic";
 
 async function getPageItems<T>(
   path: string,
@@ -105,6 +112,32 @@ async function getHomeStores(): Promise<Store[]> {
 }
 
 export default async function HomePage() {
+  // A wildcard DNS record sends every store subdomain to the same app. Keep
+  // the existing marketplace homepage intact, but route a valid store host to
+  // its canonical store page before loading marketplace data.
+  const requestHeaders = await headers();
+  const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const requestHost = forwardedHost || requestHeaders.get("host") || "";
+  const storeSlug = storeSlugFromHostname(requestHost.split(":")[0]);
+  if (storeSlug) {
+    return <StoreDetailPage params={Promise.resolve({ slug: storeSlug })} />;
+  }
+  const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
+  if (!isProductionBuild && requestHost && !isHawkeriPlatformHostname(requestHost.split(":")[0])) {
+    try {
+      const resolved = await serverFetchJson<{ data?: { slug?: string } }>(
+        "/domains/resolve",
+        { domain: requestHost.split(":")[0] },
+        { revalidate: 30, timeout: 2500 },
+      );
+      if (resolved.data?.slug) {
+        return <StoreDetailPage params={Promise.resolve({ slug: resolved.data.slug })} />;
+      }
+    } catch {
+      // Unknown custom domains remain on the normal marketplace homepage.
+    }
+  }
+
   const dedup = <T extends { id: number }>(arr: T[]) =>
     Array.from(new Map(arr.map((x) => [x.id, x])).values());
 

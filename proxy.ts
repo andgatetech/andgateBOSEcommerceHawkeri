@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { storeSlugFromHostname } from "@/lib/storeHostname";
 
 export const runtime = "edge";
 
@@ -22,7 +23,7 @@ function cspSources(...sources: Array<string | null | undefined>) {
   return Array.from(new Set(sources.filter(Boolean))).join(" ");
 }
 
-export function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
 
   // React requires 'unsafe-eval' in dev mode for stack trace reconstruction.
@@ -67,6 +68,26 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next({
     request: { headers: requestHeaders },
   });
+
+  // A platform subdomain is a storefront alias, not a separate deployment.
+  // Rewrite only the root document so existing marketplace routes and direct
+  // /store/{slug} URLs remain unchanged while `slug.hawkeri.com` opens that
+  // store's existing storefront page.
+  // Prefer the forwarded host because the production Nginx proxy preserves
+  // the original hostname there; local Next requests may only expose Host.
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const requestHost = forwardedHost || request.headers.get("host") || request.nextUrl.hostname;
+  const storeSlug = storeSlugFromHostname(requestHost.split(":")[0]);
+  if (storeSlug && request.nextUrl.pathname === "/") {
+    const storefrontUrl = request.nextUrl.clone();
+    storefrontUrl.pathname = `/store/${encodeURIComponent(storeSlug)}`;
+    const storefrontResponse = NextResponse.rewrite(storefrontUrl, {
+      request: { headers: requestHeaders },
+    });
+    storefrontResponse.headers.set("Content-Security-Policy", csp);
+    storefrontResponse.headers.set("X-Hawkeri-Store", storeSlug);
+    return storefrontResponse;
+  }
 
   response.headers.set("Content-Security-Policy", csp);
 
