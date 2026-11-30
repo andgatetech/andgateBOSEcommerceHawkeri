@@ -33,3 +33,9 @@ jobs:
           script: |
             set -eu
             bash /var/www/hawkeri-current/scripts/deploy-vps.sh '${{ github.event.workflow_run.head_sha || github.sha }}'
+      - name: Verify production storefronts
+        run: |
+          set -eu
+          curl --fail --silent --show-error --max-time 30 https://hawkeri.com/ >/dev/null
+          curl --fail --silent --show-error --max-time 30 https://arovia.hawkeri.com/ >/dev/null
+          curl --fail --silent --show-error --max-time 30 https://api.andgatebos.com/api/ecommerce/ >/dev/null
