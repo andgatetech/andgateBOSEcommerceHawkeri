@@ -43,7 +43,15 @@ export const merchantApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Store"],
     }),
+    publishMerchantStore: builder.mutation<MerchantStoreResponse, number>({
+      query: (id) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${id}/publish`, method: "PATCH" }),
+      invalidatesTags: ["Store"],
+    }),
+    unpublishMerchantStore: builder.mutation<MerchantStoreResponse, number>({
+      query: (id) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${id}/unpublish`, method: "PATCH" }),
+      invalidatesTags: ["Store"],
+    }),
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation } = merchantApi;

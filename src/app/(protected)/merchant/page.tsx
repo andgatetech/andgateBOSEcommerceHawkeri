@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { FiArrowRight, FiCheck, FiPlus, FiShoppingBag } from "react-icons/fi";
 import Container from "@/components/shared/Container";
-import { useGetMerchantStoresQuery } from "@/features/merchant/merchantApi";
+import { useGetMerchantStoresQuery, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation } from "@/features/merchant/merchantApi";
 import { ROUTES } from "@/config/routes";
 
 export default function MerchantCenterPage() {
   const { data, isLoading, isError } = useGetMerchantStoresQuery();
+  const [publishStore, { isLoading: isPublishing }] = usePublishMerchantStoreMutation();
+  const [unpublishStore, { isLoading: isUnpublishing }] = useUnpublishMerchantStoreMutation();
   const stores = data?.data.items ?? [];
 
   return (
@@ -40,7 +42,10 @@ export default function MerchantCenterPage() {
                 <h2 className="mt-5 text-xl font-bold text-(--color-primary-900)">{store.store_name}</h2>
                 <p className="mt-1 text-sm text-(--color-text-muted)">{store.subdomain}</p>
                 <div className="mt-5 flex items-center gap-2 text-xs font-semibold text-(--color-text-muted)"><FiCheck className="text-emerald-600" /> Store identity created</div>
-                <Link href={ROUTES.MERCHANT_ONBOARDING} className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-(--color-primary)">Continue setup <FiArrowRight /></Link>
+                <div className="mt-6 flex flex-wrap items-center gap-4">
+                  {store.status === "active" ? <button type="button" onClick={() => void unpublishStore(store.id)} disabled={isUnpublishing} className="text-sm font-bold text-amber-700">Unpublish</button> : <button type="button" onClick={() => void publishStore(store.id)} disabled={isPublishing} className="rounded-lg bg-(--color-primary) px-3 py-2 text-sm font-bold text-white disabled:opacity-50">{isPublishing ? "Publishing…" : "Publish store"}</button>}
+                  <Link href={ROUTES.MERCHANT_ONBOARDING} className="inline-flex items-center gap-2 text-sm font-bold text-(--color-primary)">Continue setup <FiArrowRight /></Link>
+                </div>
               </article>
             ))}
           </div>
