@@ -1,0 +1,14 @@
+"use client";
+import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import Container from "@/components/shared/Container";
+import { useCreateMerchantCategoryMutation, useGetMerchantCategoriesQuery } from "@/features/merchant/merchantApi";
+
+export default function MerchantCategoriesPage() {
+  const { storeId: rawId } = useParams<{ storeId: string }>(); const storeId = Number(rawId);
+  const { data, isLoading, isError } = useGetMerchantCategoriesQuery(storeId); const [name, setName] = useState(""); const [createCategory, { isLoading: isCreating, isError: createError }] = useCreateMerchantCategoryMutation();
+  async function submit(event: FormEvent) { event.preventDefault(); if (!name.trim()) return; await createCategory({ storeId, name: name.trim() }).unwrap(); setName(""); }
+  const categories = data?.data.items ?? [];
+  return <section className="min-h-[calc(100vh-220px)] bg-(--color-bg) py-10"><Container><Link href="/merchant" className="text-sm font-semibold text-(--color-primary)">← Merchant Center</Link><div className="mt-5"><p className="text-xs font-bold uppercase tracking-[0.16em] text-(--color-primary)">Catalog setup</p><h1 className="mt-2 text-3xl font-bold text-(--color-primary-900)">Categories</h1><p className="mt-2 text-sm text-(--color-text-muted)">Organize products for this store.</p></div><div className="mt-6 grid gap-5 md:grid-cols-[320px_1fr]"><form onSubmit={submit} className="rounded-2xl border border-(--color-border) bg-white p-5 shadow-sm"><h2 className="font-bold text-(--color-primary-900)">Add category</h2><label className="mt-4 block text-sm font-semibold">Category name<input required value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-(--color-border) px-3 font-normal" /></label>{createError ? <p className="mt-3 text-xs text-red-700">Could not create this category.</p> : null}<button disabled={isCreating} className="mt-4 rounded-xl bg-(--color-primary) px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{isCreating ? "Adding…" : "Add category"}</button></form><div className="rounded-2xl border border-(--color-border) bg-white p-5 shadow-sm"><h2 className="font-bold text-(--color-primary-900)">{categories.length} categories</h2>{isLoading ? <p className="mt-4 text-sm text-(--color-text-muted)">Loading…</p> : null}{isError ? <p className="mt-4 text-sm text-red-700">Could not load categories.</p> : null}{!isLoading && !isError ? <ul className="mt-4 divide-y divide-(--color-border)">{categories.map((category) => <li key={category.id} className="py-3 text-sm font-semibold">{category.name}</li>)}{categories.length === 0 ? <li className="py-5 text-sm text-(--color-text-muted)">No categories yet.</li> : null}</ul> : null}</div></div></Container></section>;
+}
