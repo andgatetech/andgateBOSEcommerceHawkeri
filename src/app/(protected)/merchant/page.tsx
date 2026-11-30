@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { FiArrowRight, FiCheck, FiPlus, FiShoppingBag } from "react-icons/fi";
+import Container from "@/components/shared/Container";
+import { useGetMerchantStoresQuery } from "@/features/merchant/merchantApi";
+import { ROUTES } from "@/config/routes";
+
+export default function MerchantCenterPage() {
+  const { data, isLoading, isError } = useGetMerchantStoresQuery();
+  const stores = data?.data.items ?? [];
+
+  return (
+    <section className="min-h-[calc(100vh-220px)] bg-(--color-bg) py-10 md:py-14">
+      <Container>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-(--color-primary)">Merchant Center</p>
+            <h1 className="mt-2 text-3xl font-bold text-(--color-primary-900) md:text-4xl">Your Hawkeri stores</h1>
+            <p className="mt-2 text-sm text-(--color-text-muted)">Manage your online storefronts from one simple workspace.</p>
+          </div>
+          <Link href={ROUTES.MERCHANT_ONBOARDING} className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-3 text-sm font-bold text-white hover:bg-(--color-primary-dark)"><FiPlus /> Create store</Link>
+        </div>
+
+        {isLoading ? <div className="mt-8 rounded-2xl border border-(--color-border) bg-white p-8 text-sm text-(--color-text-muted)">Loading your stores…</div> : null}
+        {isError ? <div role="alert" className="mt-8 rounded-2xl bg-red-50 p-5 text-sm text-red-700">We could not load your stores. Please refresh and try again.</div> : null}
+        {!isLoading && !isError && stores.length === 0 ? (
+          <div className="mt-8 rounded-3xl border border-dashed border-(--color-primary-200) bg-white p-10 text-center">
+            <FiShoppingBag className="mx-auto text-(--color-primary)" size={30} />
+            <h2 className="mt-4 text-xl font-bold text-(--color-primary-900)">Create your first store</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-(--color-text-muted)">Start with a free draft storefront, then add products and publish when you are ready.</p>
+            <Link href={ROUTES.MERCHANT_ONBOARDING} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-5 py-3 text-sm font-bold text-white">Open store setup <FiArrowRight /></Link>
+          </div>
+        ) : null}
+        {stores.length > 0 ? (
+          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {stores.map((store) => (
+              <article key={store.id} className="rounded-2xl border border-(--color-border) bg-white p-6 shadow-sm">
+                <div className="flex items-start justify-between gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-(--color-primary-50) text-(--color-primary)"><FiShoppingBag /></div><span className={`rounded-full px-3 py-1 text-xs font-bold ${store.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{store.status === "active" ? "Published" : "Draft"}</span></div>
+                <h2 className="mt-5 text-xl font-bold text-(--color-primary-900)">{store.store_name}</h2>
+                <p className="mt-1 text-sm text-(--color-text-muted)">{store.subdomain}</p>
+                <div className="mt-5 flex items-center gap-2 text-xs font-semibold text-(--color-text-muted)"><FiCheck className="text-emerald-600" /> Store identity created</div>
+                <Link href={ROUTES.MERCHANT_ONBOARDING} className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-(--color-primary)">Continue setup <FiArrowRight /></Link>
+              </article>
+            ))}
+          </div>
+        ) : null}
+      </Container>
+    </section>
+  );
+}

@@ -37,10 +37,10 @@ export default function BecomeVendorPage() {
               Tap into our massive ecosystem of digital shoppers. Open your digital storefront in minutes and reach customers across the country with low commission rates.
             </p>
             <Link
-              href={ROUTES.CONTACT}
+              href={`${ROUTES.REGISTER}?callbackUrl=${encodeURIComponent(ROUTES.MERCHANT_ONBOARDING)}`}
               className="inline-block bg-(--color-cta) hover:bg-(--color-cta-hover) text-white font-bold py-4 px-10 rounded-xl transition-all shadow-lg text-lg"
             >
-              Start Selling Today
+              Create your store
             </Link>
           </div>
           {/* Backer decoration */}
