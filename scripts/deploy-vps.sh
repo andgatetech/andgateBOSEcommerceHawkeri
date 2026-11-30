@@ -56,7 +56,7 @@ if ss -ltnH "sport = :$port" | read -r _; then
   # still bound to the inactive slot, remove only that stale PM2 process so a
   # new release can reuse the slot. Never touch the process serving Nginx.
   stale_pid=$(ss -ltnpH "sport = :$port" | sed -n 's/.*pid=\([0-9][0-9]*\).*/\1/p' | head -n1)
-  stale_name=$(pm2 jlist | python3 -c 'import json,sys; pid=sys.argv[1]; procs=json.load(sys.stdin); print(next((p.get("name", "") for p in procs if str(p.get("pid")) == pid and p.get("pm2_env", {}).get("pm_cwd", "").startswith("/var/www/releases/hawkeri-")), "")' "$stale_pid")
+  stale_name=$(pm2 jlist | python3 -c 'import json,sys; pid=sys.argv[1]; procs=json.load(sys.stdin); print(next((p.get("name", "") for p in procs if str(p.get("pid")) == pid and p.get("pm2_env", {}).get("pm_cwd", "").startswith("/var/www/releases/hawkeri-")), ""))' "$stale_pid")
   if [[ -n "$stale_name" ]]; then
     pm2 delete "$stale_name" >/dev/null
   else
