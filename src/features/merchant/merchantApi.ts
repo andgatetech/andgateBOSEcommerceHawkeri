@@ -93,7 +93,7 @@ export const merchantApi = baseApi.injectEndpoints({
       query: (storeId) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/domains`,
     }),
     getMerchantApplication: builder.query<{ data: MerchantApplication }, void>({ query: () => "/merchant/application" }),
-    applyForMerchant: builder.mutation<{ data: MerchantApplication }, void>({ query: () => ({ url: "/merchant/application", method: "POST" }) }),
+    applyForMerchant: builder.mutation<{ data: MerchantApplication }, { store_name: string; store_type?: string; district?: string; store_contact?: string }>({ query: (body) => ({ url: "/merchant/application", method: "POST", body }) }),
     createMerchantProduct: builder.mutation<{ data: MerchantProduct }, CreateMerchantProductRequest>({
       query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, method: "POST", body }),
       invalidatesTags: ["Store", "Product"],
