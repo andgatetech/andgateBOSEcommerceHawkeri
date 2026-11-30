@@ -24,7 +24,7 @@ export interface UpdateMerchantProductRequest extends Partial<Omit<CreateMerchan
 export interface MerchantOrder { id: number; order_number: string; status: string; total: number; payment_status?: string | null; created_at?: string | null; }
 export interface MerchantOrderDetail extends MerchantOrder { subtotal: number; shipping_fee: number; customer?: { name?: string; email?: string; mobile_number?: string }; items: Array<{ product_name: string; sku?: string; quantity: number; unit_price: number; subtotal: number }>; }
 export interface MerchantCategory { id: number; name: string; }
-export interface MerchantBrand { id: number; name: string; }
+export interface MerchantBrand { id: number; name: string; image_url?: string | null; }
 export interface MerchantProductDetails { id: number; product_name: string; images: Array<{ id: number; url: string }> }
 export interface MerchantDomain { id: number; domain: string; status: string; is_primary: boolean; verified_at?: string | null }
 export interface MerchantApplication { status: string; package?: string; applied_at?: string | null; approved_at?: string | null; rejection_reason?: string | null }
