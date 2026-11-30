@@ -17,6 +17,7 @@ export interface MerchantProduct {
   ecommerce_visible: boolean;
   stock_quantity: number;
 }
+export interface CreateMerchantProductRequest { storeId: number; product_name: string; category_id: number; description?: string; price: number; quantity?: number; sku?: string; }
 
 interface MerchantStoresResponse {
   data: { items: MerchantStore[] };
@@ -69,7 +70,11 @@ export const merchantApi = baseApi.injectEndpoints({
     getMerchantProducts: builder.query<MerchantProductsResponse, { storeId: number; search?: string; page?: number }>({
       query: ({ storeId, search, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, params: { search, page, per_page: 20 } }),
     }),
+    createMerchantProduct: builder.mutation<{ data: MerchantProduct }, CreateMerchantProductRequest>({
+      query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, method: "POST", body }),
+      invalidatesTags: ["Store", "Product"],
+    }),
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useCreateMerchantProductMutation } = merchantApi;
