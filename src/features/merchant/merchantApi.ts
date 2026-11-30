@@ -23,6 +23,7 @@ interface CreateMerchantStoreRequest {
   store_contact?: string;
   locale?: string;
 }
+type UpdateMerchantStoreRequest = CreateMerchantStoreRequest & { id: number };
 
 interface MerchantStoreResponse {
   data: MerchantStore;
@@ -51,7 +52,11 @@ export const merchantApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${id}/unpublish`, method: "PATCH" }),
       invalidatesTags: ["Store"],
     }),
+    updateMerchantStore: builder.mutation<MerchantStoreResponse, UpdateMerchantStoreRequest>({
+      query: ({ id, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${id}`, method: "PATCH", body }),
+      invalidatesTags: ["Store"],
+    }),
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation } = merchantApi;
