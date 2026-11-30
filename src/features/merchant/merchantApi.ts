@@ -95,6 +95,10 @@ export const merchantApi = baseApi.injectEndpoints({
       query: ({ storeId, productId, image }) => { const body = new FormData(); body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}/images`, method: "POST", body }; },
       invalidatesTags: ["Product"],
     }),
+    deleteMerchantProductImage: builder.mutation<void, { storeId: number; productId: number; imageId: number }>({
+      query: ({ storeId, productId, imageId }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}/images/${imageId}`, method: "DELETE" }),
+      invalidatesTags: ["Product"],
+    }),
     getMerchantOrders: builder.query<MerchantOrdersResponse, { storeId: number; status?: string; page?: number }>({
       query: ({ storeId, status, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders`, params: { status, page, per_page: 20 } }),
     }),
@@ -108,4 +112,4 @@ export const merchantApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
