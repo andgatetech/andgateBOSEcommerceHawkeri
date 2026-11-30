@@ -453,7 +453,7 @@ export default function ProductCatalogPage() {
               >
                 {total > 0
                   ? `Show ${total} product${total !== 1 ? "s" : ""}`
-                  : "Apply Filters"}
+                  : "Done"}
               </button>
             </div>
           </div>

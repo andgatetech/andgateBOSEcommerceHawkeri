@@ -95,7 +95,9 @@ export default function ProductPageContent({
   useFilterDialogFocus(drawerOpen, () => setDrawerOpen(false));
   const collectionMeta = COLLECTION_META[collection];
   const defaultPerPage = collection === "deals-of-day" ? 20 : DEFAULT_PER_PAGE;
-  const perPageOptions = collection === "deals-of-day" ? [20, 40, 50] : [12, 24, 36, 48];
+  // Keep page sizes predictable and lightweight on mobile. Large pages create
+  // unnecessary image/network work without helping shoppers decide faster.
+  const perPageOptions = [12, 24, 36, 48];
 
   const {
     params,
@@ -543,7 +545,7 @@ export default function ProductPageContent({
               >
                 {total > 0
                   ? `Show ${total} product${total !== 1 ? "s" : ""}`
-                  : "Apply Filters"}
+                  : "Done"}
               </button>
             </div>
           </div>

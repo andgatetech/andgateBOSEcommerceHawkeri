@@ -220,7 +220,7 @@ export default function ProductFiltersSidebar({
         </FilterSection>
       ))}
 
-      <FilterSection title="Price Range" defaultOpen>
+      <FilterSection title="Price" defaultOpen>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <span className="mb-1.5 block text-xs font-medium text-(--color-text-muted)">
@@ -244,7 +244,7 @@ export default function ProductFiltersSidebar({
               min="0"
               value={maxPrice ?? ""}
               onChange={(e) => onMaxPriceChange(readNumber(e.target.value))}
-              placeholder="Any"
+              placeholder="No limit"
               className="h-10 w-full rounded-[12px] border border-(--color-border) bg-(--color-bg-subtle) px-3 text-sm text-(--color-dark) outline-none transition focus:border-(--color-primary) focus:bg-white"
             />
           </div>
@@ -282,11 +282,11 @@ export default function ProductFiltersSidebar({
         </div>
       </FilterSection>
 
-      <FilterSection title="Product Options" defaultOpen={false}>
+      <FilterSection title="Options" defaultOpen={false}>
         <div className="space-y-0.5">
           {[
-            { label: "Has color/size/options", value: "yes" as const },
-            { label: "Single option", value: "no" as const },
+            { label: "Available in multiple options", value: "yes" as const },
+            { label: "One standard option", value: "no" as const },
           ].map((option) => {
             const checked = selectedHasOptions === option.value;
             return (
