@@ -25,6 +25,7 @@ export interface MerchantOrderDetail extends MerchantOrder { subtotal: number; s
 export interface MerchantCategory { id: number; name: string; }
 export interface MerchantProductDetails { id: number; product_name: string; images: Array<{ id: number; url: string }> }
 export interface MerchantDomain { id: number; domain: string; status: string; is_primary: boolean; verified_at?: string | null }
+export interface MerchantApplication { status: string; applied_at?: string | null; approved_at?: string | null; rejection_reason?: string | null }
 
 interface MerchantStoresResponse {
   data: { items: MerchantStore[] };
@@ -91,6 +92,8 @@ export const merchantApi = baseApi.injectEndpoints({
     getMerchantDomains: builder.query<{ data: { items: MerchantDomain[] } }, number>({
       query: (storeId) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/domains`,
     }),
+    getMerchantApplication: builder.query<{ data: MerchantApplication }, void>({ query: () => "/merchant/application" }),
+    applyForMerchant: builder.mutation<{ data: MerchantApplication }, void>({ query: () => ({ url: "/merchant/application", method: "POST" }) }),
     createMerchantProduct: builder.mutation<{ data: MerchantProduct }, CreateMerchantProductRequest>({
       query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, method: "POST", body }),
       invalidatesTags: ["Store", "Product"],
@@ -120,4 +123,4 @@ export const merchantApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantCategoryMutation, useGetMerchantDomainsQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantCategoryMutation, useGetMerchantDomainsQuery, useGetMerchantApplicationQuery, useApplyForMerchantMutation, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
