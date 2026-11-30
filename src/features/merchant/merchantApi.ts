@@ -1,0 +1,49 @@
+import { baseApi } from "@/features/api/baseApi";
+import { API_ROUTES } from "@/config/apiRoutes";
+
+export interface MerchantStore {
+  id: number;
+  store_name: string;
+  slug: string;
+  subdomain: string;
+  status: "draft" | "active" | string;
+  is_published: boolean;
+  district?: string | null;
+}
+
+interface MerchantStoresResponse {
+  data: { items: MerchantStore[] };
+  message?: string;
+}
+
+interface CreateMerchantStoreRequest {
+  store_name: string;
+  store_type?: string;
+  district?: string;
+  store_contact?: string;
+  locale?: string;
+}
+
+interface MerchantStoreResponse {
+  data: MerchantStore;
+  message?: string;
+}
+
+export const merchantApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getMerchantStores: builder.query<MerchantStoresResponse, void>({
+      query: () => API_ROUTES.ECOMMERCE_MERCHANT.STORES,
+      providesTags: ["Store"],
+    }),
+    createMerchantStore: builder.mutation<MerchantStoreResponse, CreateMerchantStoreRequest>({
+      query: (body) => ({
+        url: API_ROUTES.ECOMMERCE_MERCHANT.STORES,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Store"],
+    }),
+  }),
+});
+
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation } = merchantApi;

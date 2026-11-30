@@ -40,4 +40,7 @@ export const API_ROUTES = {
     WISHLIST_TOGGLE: "/wishlist/toggle",
     WISHLIST_ITEM: (id: number) => `/wishlist/${id}` as const,
   },
+  ECOMMERCE_MERCHANT: {
+    STORES: "/merchant/stores",
+  },
 } as const;
