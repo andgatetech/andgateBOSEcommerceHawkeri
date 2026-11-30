@@ -83,6 +83,10 @@ export const merchantApi = baseApi.injectEndpoints({
     getMerchantProductDetails: builder.query<{ data: MerchantProductDetails }, { storeId: number; productId: number }>({
       query: ({ storeId, productId }) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}`,
     }),
+    createMerchantCategory: builder.mutation<{ data: MerchantCategory }, { storeId: number; name: string }>({
+      query: ({ storeId, name }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories`, method: "POST", body: { name } }),
+      invalidatesTags: ["Store"],
+    }),
     createMerchantProduct: builder.mutation<{ data: MerchantProduct }, CreateMerchantProductRequest>({
       query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, method: "POST", body }),
       invalidatesTags: ["Store", "Product"],
@@ -112,4 +116,4 @@ export const merchantApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantCategoryMutation, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
