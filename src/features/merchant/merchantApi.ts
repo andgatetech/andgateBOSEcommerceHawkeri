@@ -16,6 +16,7 @@ export interface MerchantProduct {
   is_active: boolean;
   ecommerce_visible: boolean;
   stock_quantity: number;
+  price: number;
 }
 export interface CreateMerchantProductRequest { storeId: number; product_name: string; category_id: number; description?: string; price: number; quantity?: number; sku?: string; }
 export interface UpdateMerchantProductRequest extends Partial<Omit<CreateMerchantProductRequest, "storeId">> { storeId: number; productId: number; is_active?: boolean; ecommerce_visible?: boolean; }
