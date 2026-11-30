@@ -18,6 +18,7 @@ export interface MerchantProduct {
   stock_quantity: number;
 }
 export interface CreateMerchantProductRequest { storeId: number; product_name: string; category_id: number; description?: string; price: number; quantity?: number; sku?: string; }
+export interface UpdateMerchantProductRequest extends Partial<Omit<CreateMerchantProductRequest, "storeId">> { storeId: number; productId: number; is_active?: boolean; ecommerce_visible?: boolean; }
 
 interface MerchantStoresResponse {
   data: { items: MerchantStore[] };
@@ -74,7 +75,11 @@ export const merchantApi = baseApi.injectEndpoints({
       query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, method: "POST", body }),
       invalidatesTags: ["Store", "Product"],
     }),
+    updateMerchantProduct: builder.mutation<{ data: MerchantProduct }, UpdateMerchantProductRequest>({
+      query: ({ storeId, productId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}`, method: "PATCH", body }),
+      invalidatesTags: ["Store", "Product"],
+    }),
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useCreateMerchantProductMutation } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation } = merchantApi;
