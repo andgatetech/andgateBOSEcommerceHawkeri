@@ -85,7 +85,11 @@ export const merchantApi = baseApi.injectEndpoints({
     getMerchantOrders: builder.query<MerchantOrdersResponse, { storeId: number; status?: string; page?: number }>({
       query: ({ storeId, status, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders`, params: { status, page, per_page: 20 } }),
     }),
+    updateMerchantOrderStatus: builder.mutation<{ data: MerchantOrder }, { storeId: number; orderId: number; status: string }>({
+      query: ({ storeId, orderId, status }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders/${orderId}/status`, method: "PATCH", body: { status } }),
+      invalidatesTags: ["Store"],
+    }),
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useGetMerchantOrdersQuery } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation } = merchantApi;
