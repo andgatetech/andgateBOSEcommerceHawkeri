@@ -248,6 +248,8 @@ html { scroll-behavior: smooth; }
   white-space: nowrap;
 }
 .atc-btn:hover:not(:disabled) { background-color: var(--color-cta-hover); }
+.atc-btn--buy-now { background-color: var(--color-primary); }
+.atc-btn--buy-now:hover:not(:disabled) { background-color: var(--color-primary-dark); }
 .atc-btn--disabled { opacity: .5; cursor: not-allowed; }
 
 /* ── Layer 1: idle label ── */

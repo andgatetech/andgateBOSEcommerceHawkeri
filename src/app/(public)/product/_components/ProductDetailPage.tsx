@@ -879,6 +879,31 @@ export default function ProductDetailPage({ product }: ProductDetailPageProps) {
                   quantity={quantity}
                 />
 
+                <AddToCartButton
+                  stockId={product.id}
+                  stockCount={effectiveStockCount}
+                  product={{
+                    id: product.id,
+                    slug: product.slug,
+                    sku: product.sku,
+                    price: displayPriceRaw,
+                    available_qty: effectiveStockCount,
+                    variant_data: product.variant_data,
+                    product_name: product.product_name,
+                    description: product.description,
+                    images: product.images,
+                    store: {
+                      id: product.sold_by.store_id,
+                      store_name: product.sold_by.store_name,
+                      slug: product.sold_by.store_slug,
+                    },
+                  }}
+                  quantity={quantity}
+                  label="Buy now"
+                  redirectToCheckout
+                  className="atc-btn--buy-now"
+                />
+
                 <button
                   onClick={handleToggleWishlist}
                   disabled={isTogglingWishlist}

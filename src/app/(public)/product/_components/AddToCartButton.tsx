@@ -11,6 +11,7 @@ import { trackMetaPixel } from "@/lib/metaPixel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { FiShoppingCart } from "react-icons/fi";
+import { ROUTES } from "@/config/routes";
 
 interface AddToCartButtonProps {
   /** The stock/product ID to add */
@@ -23,6 +24,10 @@ interface AddToCartButtonProps {
   quantity?: number;
   /** Extra Tailwind/CSS classes on the outer button wrapper */
   className?: string;
+  /** Label used when the same cart action is presented as a purchase CTA. */
+  label?: string;
+  /** Send the shopper to checkout after the item is safely in the cart. */
+  redirectToCheckout?: boolean;
 }
 
 /** Animation duration — API call and timer run in parallel via Promise.all */
@@ -45,6 +50,8 @@ export default function AddToCartButton({
   product,
   quantity = 1,
   className = "",
+  label = "Add to cart",
+  redirectToCheckout = false,
 }: AddToCartButtonProps) {
   const dispatch = useAppDispatch();
   const { isAuthenticated, expiresAt } = useAppSelector((state) => state.auth);
@@ -84,6 +91,10 @@ export default function AddToCartButton({
       await animTimer;
       dispatch(addGuestCartItem({ product, quantity }));
       trackAddToCart(product, quantity);
+      if (redirectToCheckout) {
+        window.location.assign(ROUTES.CHECKOUT);
+        return;
+      }
       toast.success("Added to cart!");
       setAnimState("success");
       resetTimer.current = setTimeout(() => setAnimState("idle"), 2000);
@@ -108,6 +119,10 @@ export default function AddToCartButton({
     }
 
     trackAddToCart(product, quantity);
+    if (redirectToCheckout) {
+      window.location.assign(ROUTES.CHECKOUT);
+      return;
+    }
     toast.success(result.data?.message ?? "Added to cart!");
     setAnimState("success");
     resetTimer.current = setTimeout(() => setAnimState("idle"), 2000);
@@ -120,6 +135,7 @@ export default function AddToCartButton({
     product,
     quantity,
     updateCartItem,
+    redirectToCheckout,
   ]);
 
   const isDisabled = stockCount === 0 || animState !== "idle";
@@ -143,7 +159,7 @@ export default function AddToCartButton({
       {/* Layer 1 – idle: cart icon + text */}
       <span className="atc-label">
         <FiShoppingCart size={18} />
-        <span>Add to cart</span>
+        <span>{label}</span>
       </span>
 
       {/* Layer 2 – loading: cart enters, box drops into cart, cart fills, cart exits */}
