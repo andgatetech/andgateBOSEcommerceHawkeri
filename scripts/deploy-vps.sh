@@ -51,7 +51,19 @@ print(next(iter(ports)))
 PY
 )
 port="$first_port"; [[ "$current_port" != "$first_port" ]] || port="$second_port"
-if ss -ltnH "sport = :$port" | read -r _; then echo "Port $port is occupied; no live configuration changed." >&2; exit 2; fi
+if ss -ltnH "sport = :$port" | read -r _; then
+  # Previous releases are intentionally kept online for rollback. If one is
+  # still bound to the inactive slot, remove only that stale PM2 process so a
+  # new release can reuse the slot. Never touch the process serving Nginx.
+  stale_pid=$(ss -ltnpH "sport = :$port" | sed -n 's/.*pid=\([0-9][0-9]*\).*/\1/p' | head -n1)
+  stale_name=$(pm2 jlist | python3 -c 'import json,sys; pid=sys.argv[1]; procs=json.load(sys.stdin); print(next((p.get("name", "") for p in procs if str(p.get("pid")) == pid and p.get("pm2_env", {}).get("pm_cwd", "").startswith("/var/www/releases/hawkeri-")), "")' "$stale_pid")
+  if [[ -n "$stale_name" ]]; then
+    pm2 delete "$stale_name" >/dev/null
+  else
+    echo "Port $port is occupied by an unknown process; no live configuration changed." >&2
+    exit 2
+  fi
+fi
 process="$app-${sha:0:12}-$stamp"
 (cd "$release"; pm2 start node_modules/next/dist/bin/next --name "$process" -- start --hostname 127.0.0.1 -p "$port") >/dev/null
 for attempt in {1..30}; do
