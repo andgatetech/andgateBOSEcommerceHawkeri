@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { FiArrowRight, FiCheck, FiEdit2, FiPlus, FiShoppingBag } from "react-icons/fi";
 import Container from "@/components/shared/Container";
-import { useGetMerchantStoresQuery, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, type MerchantStore } from "@/features/merchant/merchantApi";
+import { useGetMerchantApplicationQuery, useGetMerchantStoresQuery, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, type MerchantStore } from "@/features/merchant/merchantApi";
 import { ROUTES } from "@/config/routes";
 
 export default function MerchantCenterPage() {
   const { data, isLoading, isError } = useGetMerchantStoresQuery();
+  const { data: application } = useGetMerchantApplicationQuery();
   const [publishStore, { isLoading: isPublishing }] = usePublishMerchantStoreMutation();
   const [unpublishStore, { isLoading: isUnpublishing }] = useUnpublishMerchantStoreMutation();
   const [updateStore, { isLoading: isUpdating }] = useUpdateMerchantStoreMutation();
@@ -27,6 +28,7 @@ export default function MerchantCenterPage() {
     setEditingId(null);
   }
   const stores = data?.data.items ?? [];
+  const approved = application?.data.status === "approved";
 
   return (
     <section className="min-h-[calc(100vh-220px)] bg-(--color-bg) py-10 md:py-14">
@@ -37,7 +39,7 @@ export default function MerchantCenterPage() {
             <h1 className="mt-2 text-3xl font-bold text-(--color-primary-900) md:text-4xl">Your Hawkeri stores</h1>
             <p className="mt-2 text-sm text-(--color-text-muted)">Manage your online storefronts from one simple workspace.</p>
           </div>
-          <Link href={ROUTES.MERCHANT_ONBOARDING} className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-3 text-sm font-bold text-white hover:bg-(--color-primary-dark)"><FiPlus /> Create store</Link>
+          {approved ? <Link href={ROUTES.MERCHANT_ONBOARDING} className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-3 text-sm font-bold text-white hover:bg-(--color-primary-dark)"><FiPlus /> Create store</Link> : <Link href="/merchant/application" className="inline-flex items-center gap-2 rounded-xl border border-(--color-primary) px-4 py-3 text-sm font-bold text-(--color-primary)">{application?.data.status === "pending" ? "Application pending" : "Apply to become a merchant"}</Link>}
         </div>
 
         {isLoading ? <div className="mt-8 rounded-2xl border border-(--color-border) bg-white p-8 text-sm text-(--color-text-muted)">Loading your stores…</div> : null}
@@ -47,7 +49,7 @@ export default function MerchantCenterPage() {
             <FiShoppingBag className="mx-auto text-(--color-primary)" size={30} />
             <h2 className="mt-4 text-xl font-bold text-(--color-primary-900)">Create your first store</h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-(--color-text-muted)">Start with a free draft storefront, then add products and publish when you are ready.</p>
-            <Link href={ROUTES.MERCHANT_ONBOARDING} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-5 py-3 text-sm font-bold text-white">Open store setup <FiArrowRight /></Link>
+            <Link href={approved ? ROUTES.MERCHANT_ONBOARDING : "/merchant/application"} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-5 py-3 text-sm font-bold text-white">{approved ? "Open store setup" : "Apply for approval"} <FiArrowRight /></Link>
           </div>
         ) : null}
         {stores.length > 0 ? (
