@@ -33,6 +33,7 @@ chmod 700 "$backup"
 git --git-dir="$mirror" archive "$sha" | tar -x -C "$release"
 cp "$current/.env" "$release/.env"
 chmod 600 "$release/.env"
+if [[ -d "$current/.next/cache" ]]; then mkdir -p "$release/.next"; cp -a "$current/.next/cache" "$release/.next/"; fi
 git clone --shared --no-checkout "$mirror" "$release/.git-source" >/dev/null 2>&1
 mv "$release/.git-source/.git" "$release/.git"
 rmdir "$release/.git-source"
