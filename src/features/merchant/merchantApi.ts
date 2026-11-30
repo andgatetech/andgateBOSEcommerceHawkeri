@@ -25,7 +25,7 @@ export interface MerchantOrderDetail extends MerchantOrder { subtotal: number; s
 export interface MerchantCategory { id: number; name: string; }
 export interface MerchantProductDetails { id: number; product_name: string; images: Array<{ id: number; url: string }> }
 export interface MerchantDomain { id: number; domain: string; status: string; is_primary: boolean; verified_at?: string | null }
-export interface MerchantApplication { status: string; applied_at?: string | null; approved_at?: string | null; rejection_reason?: string | null }
+export interface MerchantApplication { status: string; package?: string; applied_at?: string | null; approved_at?: string | null; rejection_reason?: string | null }
 
 interface MerchantStoresResponse {
   data: { items: MerchantStore[] };
