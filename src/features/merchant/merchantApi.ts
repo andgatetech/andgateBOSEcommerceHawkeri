@@ -87,6 +87,10 @@ export const merchantApi = baseApi.injectEndpoints({
       query: ({ storeId, productId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}`, method: "PATCH", body }),
       invalidatesTags: ["Store", "Product"],
     }),
+    uploadMerchantProductImage: builder.mutation<{ data: { id: number; url: string } }, { storeId: number; productId: number; image: File }>({
+      query: ({ storeId, productId, image }) => { const body = new FormData(); body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}/images`, method: "POST", body }; },
+      invalidatesTags: ["Product"],
+    }),
     getMerchantOrders: builder.query<MerchantOrdersResponse, { storeId: number; status?: string; page?: number }>({
       query: ({ storeId, status, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders`, params: { status, page, per_page: 20 } }),
     }),
@@ -100,4 +104,4 @@ export const merchantApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
