@@ -54,6 +54,7 @@ interface MerchantOrdersResponse { data: { items: MerchantOrder[]; pagination: {
 
 export const merchantApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getMerchantDashboard: builder.query<{ data: { orders: number; pending_orders: number; revenue: number; products: number } }, number>({ query: (storeId) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/dashboard` }),
     getMerchantStores: builder.query<MerchantStoresResponse, void>({
       query: () => API_ROUTES.ECOMMERCE_MERCHANT.STORES,
       providesTags: ["Store"],
@@ -131,4 +132,4 @@ export const merchantApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantCategoryMutation, useGetMerchantBrandsQuery, useCreateMerchantBrandMutation, useUpdateMerchantBrandMutation, useArchiveMerchantBrandMutation, useGetMerchantDomainsQuery, useGetMerchantApplicationQuery, useApplyForMerchantMutation, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantDashboardQuery, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantCategoryMutation, useGetMerchantBrandsQuery, useCreateMerchantBrandMutation, useUpdateMerchantBrandMutation, useArchiveMerchantBrandMutation, useGetMerchantDomainsQuery, useGetMerchantApplicationQuery, useApplyForMerchantMutation, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
