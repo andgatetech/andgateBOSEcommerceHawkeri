@@ -126,8 +126,8 @@ export const merchantApi = baseApi.injectEndpoints({
       query: ({ storeId, productId, imageId }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}/images/${imageId}`, method: "DELETE" }),
       invalidatesTags: ["Product"],
     }),
-    getMerchantOrders: builder.query<MerchantOrdersResponse, { storeId: number; status?: string; page?: number }>({
-      query: ({ storeId, status, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders`, params: { status, page, per_page: 20 } }),
+    getMerchantOrders: builder.query<MerchantOrdersResponse, { storeId: number; status?: string; from?: string; to?: string; page?: number }>({
+      query: ({ storeId, status, from, to, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders`, params: { status, from, to, page, per_page: 20 } }),
     }),
     updateMerchantOrderStatus: builder.mutation<{ data: MerchantOrder }, { storeId: number; orderId: number; status: string }>({
       query: ({ storeId, orderId, status }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders/${orderId}/status`, method: "PATCH", body: { status } }),
