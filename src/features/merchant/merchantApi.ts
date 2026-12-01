@@ -25,6 +25,7 @@ export interface MerchantOrder { id: number; order_number: string; status: strin
 export interface MerchantOrderDetail extends MerchantOrder { subtotal: number; shipping_fee: number; customer?: { name?: string; email?: string; mobile_number?: string }; items: Array<{ product_name: string; sku?: string; quantity: number; unit_price: number; subtotal: number }>; }
 export interface MerchantCategory { id: number; name: string; }
 export interface MerchantBrand { id: number; name: string; image_url?: string | null; }
+export interface MerchantPagination { current_page: number; last_page: number; total: number; has_more_pages: boolean; }
 export interface MerchantProductDetails { id: number; product_name: string; images: Array<{ id: number; url: string }> }
 export interface MerchantDomain { id: number; domain: string; status: string; is_primary: boolean; verified_at?: string | null }
 export interface MerchantApplication { status: string; package?: string; applied_at?: string | null; approved_at?: string | null; rejection_reason?: string | null }
@@ -82,7 +83,7 @@ export const merchantApi = baseApi.injectEndpoints({
     getMerchantProducts: builder.query<MerchantProductsResponse, { storeId: number; search?: string; page?: number }>({
       query: ({ storeId, search, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, params: { search, page, per_page: 20 } }),
     }),
-    getMerchantCategories: builder.query<{ data: { items: MerchantCategory[]; pagination?: unknown } }, number | { storeId: number; search?: string; page?: number }>({
+    getMerchantCategories: builder.query<{ data: { items: MerchantCategory[]; pagination?: MerchantPagination } }, number | { storeId: number; search?: string; page?: number }>({
       query: (arg) => { const storeId = typeof arg === "number" ? arg : arg.storeId; return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories`, params: typeof arg === "number" ? undefined : { search: arg.search, page: arg.page, per_page: 50 } }; },
     }),
     getMerchantProductDetails: builder.query<{ data: MerchantProductDetails }, { storeId: number; productId: number }>({
@@ -94,7 +95,7 @@ export const merchantApi = baseApi.injectEndpoints({
     }),
     updateMerchantCategory: builder.mutation<{ data: MerchantCategory }, { storeId: number; categoryId: number; name: string }>({ query: ({ storeId, categoryId, name }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories/${categoryId}`, method: "PATCH", body: { name } }), invalidatesTags: ["Store"] }),
     archiveMerchantCategory: builder.mutation<void, { storeId: number; categoryId: number }>({ query: ({ storeId, categoryId }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories/${categoryId}`, method: "DELETE" }), invalidatesTags: ["Store"] }),
-    getMerchantBrands: builder.query<{ data: { items: MerchantBrand[]; pagination?: unknown } }, number | { storeId: number; search?: string; page?: number }>({
+    getMerchantBrands: builder.query<{ data: { items: MerchantBrand[]; pagination?: MerchantPagination } }, number | { storeId: number; search?: string; page?: number }>({
       query: (arg) => { const storeId = typeof arg === "number" ? arg : arg.storeId; return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands`, params: typeof arg === "number" ? undefined : { search: arg.search, page: arg.page, per_page: 50 } }; },
     }),
     createMerchantBrand: builder.mutation<{ data: MerchantBrand }, { storeId: number; name: string; description?: string; image?: File }>({ query: ({ storeId, name, description, image }) => { const body = new FormData(); body.append("name", name); if (description) body.append("description", description); if (image) body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands`, method: "POST", body }; }, invalidatesTags: ["Store"] }),
