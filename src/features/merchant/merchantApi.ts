@@ -9,6 +9,7 @@ export interface MerchantStore {
   status: "draft" | "active" | string;
   is_published: boolean;
   district?: string | null;
+  store_contact?: string | null; store_email?: string | null; store_location?: string | null; store_address?: string | null; seo_title?: string | null; seo_description?: string | null;
 }
 export interface MerchantProduct {
   id: number;
@@ -42,6 +43,7 @@ interface CreateMerchantStoreRequest {
   district?: string;
   store_contact?: string;
   locale?: string;
+  store_email?: string; store_location?: string; store_address?: string; seo_title?: string; seo_description?: string;
 }
 type UpdateMerchantStoreRequest = CreateMerchantStoreRequest & { id: number };
 
