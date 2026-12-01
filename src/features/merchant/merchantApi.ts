@@ -14,6 +14,7 @@ export interface MerchantProduct {
   id: number;
   product_name: string;
   brand_id?: number | null;
+  category_id?: number | null;
   is_active: boolean;
   ecommerce_visible: boolean;
   stock_quantity: number;
