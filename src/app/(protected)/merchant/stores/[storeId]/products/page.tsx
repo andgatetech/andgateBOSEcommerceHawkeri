@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { FiArrowLeft, FiSearch } from "react-icons/fi";
 import Container from "@/components/shared/Container";
-import { useGetMerchantProductsQuery } from "@/features/merchant/merchantApi";
+import { useArchiveMerchantProductMutation, useGetMerchantProductsQuery } from "@/features/merchant/merchantApi";
 import { ROUTES } from "@/config/routes";
 
 export default function MerchantProductsPage() {
@@ -14,6 +14,7 @@ export default function MerchantProductsPage() {
   const search = searchParams.get("search") ?? "";
   const { data, isLoading, isError } = useGetMerchantProductsQuery({ storeId, search });
   const products = data?.data.items ?? [];
+  const [archiveProduct] = useArchiveMerchantProductMutation();
 
   return (
     <section className="min-h-[calc(100vh-220px)] bg-(--color-bg) py-10 md:py-14">
