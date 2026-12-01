@@ -45,6 +45,7 @@ export default function MerchantCenterPage() {
 
         {isLoading ? <div className="mt-8 rounded-2xl border border-(--color-border) bg-white p-8 text-sm text-(--color-text-muted)">Loading your stores…</div> : null}
         {isError ? <div role="alert" className="mt-8 rounded-2xl bg-red-50 p-5 text-sm text-red-700">We could not load your stores. Please refresh and try again.</div> : null}
+        {!isLoading && !isError && stores.some((store) => store.status !== "active") ? <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5"><p className="text-sm font-bold text-amber-900">Finish your store setup</p><p className="mt-1 text-sm text-amber-800">Add products, confirm your store details, then publish when customers are ready to shop.</p><div className="mt-3 flex flex-wrap gap-3 text-sm font-bold"><Link href={`/merchant/stores/${stores.find((store) => store.status !== "active")?.id}/products`} className="rounded-lg bg-amber-900 px-3 py-2 text-white">Add products</Link><Link href={`/merchant/stores/${stores.find((store) => store.status !== "active")?.id}/domains`} className="rounded-lg border border-amber-900 px-3 py-2 text-amber-900">Check domain</Link></div></div> : null}
         {!isLoading && !isError && stores.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-dashed border-(--color-primary-200) bg-white p-10 text-center">
             <FiShoppingBag className="mx-auto text-(--color-primary)" size={30} />
