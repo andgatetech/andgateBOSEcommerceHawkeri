@@ -24,7 +24,7 @@ export interface MerchantProduct {
 export interface CreateMerchantProductRequest { storeId: number; product_name: string; category_id: number; brand_id?: number; description?: string; price: number; quantity?: number; sku?: string; }
 export interface UpdateMerchantProductRequest extends Partial<Omit<CreateMerchantProductRequest, "storeId">> { storeId: number; productId: number; is_active?: boolean; ecommerce_visible?: boolean; }
 export interface MerchantOrder { id: number; order_number: string; status: string; total: number; payment_status?: string | null; created_at?: string | null; }
-export interface MerchantOrderDetail extends MerchantOrder { subtotal: number; shipping_fee: number; customer?: { name?: string; email?: string; mobile_number?: string }; items: Array<{ product_name: string; sku?: string; quantity: number; unit_price: number; subtotal: number }>; }
+export interface MerchantOrderDetail extends MerchantOrder { subtotal: number; shipping_fee: number; customer?: { name?: string; email?: string; mobile_number?: string }; shipping_address?: { address_line?: string; area?: string; zone?: string; city?: string }; items: Array<{ product_name: string; sku?: string; quantity: number; unit_price: number; subtotal: number }>; }
 export interface MerchantCategory { id: number; name: string; }
 export interface MerchantBrand { id: number; name: string; image_url?: string | null; }
 export interface MerchantPagination { current_page: number; last_page: number; total: number; has_more_pages: boolean; }
