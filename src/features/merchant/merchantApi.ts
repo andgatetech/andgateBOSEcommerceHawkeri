@@ -54,7 +54,7 @@ interface MerchantOrdersResponse { data: { items: MerchantOrder[]; pagination: {
 
 export const merchantApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getMerchantDashboard: builder.query<{ data: { orders: number; pending_orders: number; revenue: number; products: number } }, number>({ query: (storeId) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/dashboard` }),
+    getMerchantDashboard: builder.query<{ data: { orders: number; pending_orders: number; revenue: number; products: number } }, { storeId: number; from?: string; to?: string }>({ query: ({ storeId, from, to }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/dashboard`, params: { from, to } }) }),
     getMerchantStores: builder.query<MerchantStoresResponse, void>({
       query: () => API_ROUTES.ECOMMERCE_MERCHANT.STORES,
       providesTags: ["Store"],
@@ -82,8 +82,8 @@ export const merchantApi = baseApi.injectEndpoints({
     getMerchantProducts: builder.query<MerchantProductsResponse, { storeId: number; search?: string; page?: number }>({
       query: ({ storeId, search, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, params: { search, page, per_page: 20 } }),
     }),
-    getMerchantCategories: builder.query<{ data: { items: MerchantCategory[] } }, number>({
-      query: (storeId) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories`,
+    getMerchantCategories: builder.query<{ data: { items: MerchantCategory[]; pagination?: unknown } }, number | { storeId: number; search?: string; page?: number }>({
+      query: (arg) => { const storeId = typeof arg === "number" ? arg : arg.storeId; return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories`, params: typeof arg === "number" ? undefined : { search: arg.search, page: arg.page, per_page: 50 } }; },
     }),
     getMerchantProductDetails: builder.query<{ data: MerchantProductDetails }, { storeId: number; productId: number }>({
       query: ({ storeId, productId }) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}`,
@@ -94,8 +94,8 @@ export const merchantApi = baseApi.injectEndpoints({
     }),
     updateMerchantCategory: builder.mutation<{ data: MerchantCategory }, { storeId: number; categoryId: number; name: string }>({ query: ({ storeId, categoryId, name }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories/${categoryId}`, method: "PATCH", body: { name } }), invalidatesTags: ["Store"] }),
     archiveMerchantCategory: builder.mutation<void, { storeId: number; categoryId: number }>({ query: ({ storeId, categoryId }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories/${categoryId}`, method: "DELETE" }), invalidatesTags: ["Store"] }),
-    getMerchantBrands: builder.query<{ data: { items: MerchantBrand[] } }, number>({
-      query: (storeId) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands`,
+    getMerchantBrands: builder.query<{ data: { items: MerchantBrand[]; pagination?: unknown } }, number | { storeId: number; search?: string; page?: number }>({
+      query: (arg) => { const storeId = typeof arg === "number" ? arg : arg.storeId; return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands`, params: typeof arg === "number" ? undefined : { search: arg.search, page: arg.page, per_page: 50 } }; },
     }),
     createMerchantBrand: builder.mutation<{ data: MerchantBrand }, { storeId: number; name: string; description?: string; image?: File }>({ query: ({ storeId, name, description, image }) => { const body = new FormData(); body.append("name", name); if (description) body.append("description", description); if (image) body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands`, method: "POST", body }; }, invalidatesTags: ["Store"] }),
     updateMerchantBrand: builder.mutation<{ data: MerchantBrand }, { storeId: number; brandId: number; name: string; description?: string }>({ query: ({ storeId, brandId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands/${brandId}`, method: "PATCH", body }), invalidatesTags: ["Store"] }),
