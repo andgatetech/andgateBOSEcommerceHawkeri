@@ -88,12 +88,15 @@ export const merchantApi = baseApi.injectEndpoints({
     uploadMerchantStoreLogo: builder.mutation<{ data: { logo_path: string } }, { storeId: number; image: File }>({ query: ({ storeId, image }) => { const body = new FormData(); body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/logo`, method: "POST", body }; }, invalidatesTags: ["Store"] }),
     getMerchantProducts: builder.query<MerchantProductsResponse, { storeId: number; search?: string; active?: string; page?: number }>({
       query: ({ storeId, search, active, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, params: { search, active, page, per_page: 20 } }),
+      providesTags: ["Product"],
     }),
     getMerchantCategories: builder.query<{ data: { items: MerchantCategory[]; pagination?: MerchantPagination } }, number | { storeId: number; search?: string; page?: number }>({
       query: (arg) => { const storeId = typeof arg === "number" ? arg : arg.storeId; return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories`, params: typeof arg === "number" ? undefined : { search: arg.search, page: arg.page, per_page: 50 } }; },
+      providesTags: ["Store"],
     }),
     getMerchantProductDetails: builder.query<{ data: MerchantProductDetails }, { storeId: number; productId: number }>({
       query: ({ storeId, productId }) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}`,
+      providesTags: ["Product"],
     }),
     createMerchantCategory: builder.mutation<{ data: MerchantCategory }, { storeId: number; name: string }>({
       query: ({ storeId, name }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories`, method: "POST", body: { name } }),
@@ -103,12 +106,14 @@ export const merchantApi = baseApi.injectEndpoints({
     archiveMerchantCategory: builder.mutation<void, { storeId: number; categoryId: number }>({ query: ({ storeId, categoryId }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories/${categoryId}`, method: "DELETE" }), invalidatesTags: ["Store"] }),
     getMerchantBrands: builder.query<{ data: { items: MerchantBrand[]; pagination?: MerchantPagination } }, number | { storeId: number; search?: string; page?: number }>({
       query: (arg) => { const storeId = typeof arg === "number" ? arg : arg.storeId; return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands`, params: typeof arg === "number" ? undefined : { search: arg.search, page: arg.page, per_page: 50 } }; },
+      providesTags: ["Store"],
     }),
     createMerchantBrand: builder.mutation<{ data: MerchantBrand }, { storeId: number; name: string; description?: string; image?: File }>({ query: ({ storeId, name, description, image }) => { const body = new FormData(); body.append("name", name); if (description) body.append("description", description); if (image) body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands`, method: "POST", body }; }, invalidatesTags: ["Store"] }),
     updateMerchantBrand: builder.mutation<{ data: MerchantBrand }, { storeId: number; brandId: number; name: string; description?: string; image?: File }>({ query: ({ storeId, brandId, name, description, image }) => { const body = new FormData(); body.append("name", name); if (description) body.append("description", description); if (image) body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands/${brandId}`, method: "POST", body, params: { _method: "PATCH" } }; }, invalidatesTags: ["Store"] }),
     archiveMerchantBrand: builder.mutation<void, { storeId: number; brandId: number }>({ query: ({ storeId, brandId }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/brands/${brandId}`, method: "DELETE" }), invalidatesTags: ["Store"] }),
     getMerchantDomains: builder.query<{ data: { items: MerchantDomain[] } }, number>({
       query: (storeId) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/domains`,
+      providesTags: ["Store"],
     }),
     createMerchantDomain: builder.mutation<{ data: MerchantDomain }, { storeId: number; domain: string }>({
       query: ({ storeId, domain }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/domains`, method: "POST", body: { domain } }),
@@ -137,6 +142,7 @@ export const merchantApi = baseApi.injectEndpoints({
     }),
     getMerchantOrders: builder.query<MerchantOrdersResponse, { storeId: number; search?: string; status?: string; from?: string; to?: string; page?: number }>({
       query: ({ storeId, search, status, from, to, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders`, params: { search, status, from, to, page, per_page: 20 } }),
+      providesTags: ["Store"],
     }),
     updateMerchantOrderStatus: builder.mutation<{ data: MerchantOrder }, { storeId: number; orderId: number; status: string }>({
       query: ({ storeId, orderId, status }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders/${orderId}/status`, method: "PATCH", body: { status } }),
@@ -145,6 +151,7 @@ export const merchantApi = baseApi.injectEndpoints({
     bulkUpdateMerchantOrderStatus: builder.mutation<{ data: { updated: number; status: string } }, { storeId: number; order_ids: number[]; status: string }>({ query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders/bulk-status`, method: "PATCH", body }), invalidatesTags: ["Store"] }),
     getMerchantOrder: builder.query<{ data: MerchantOrderDetail }, { storeId: number; orderId: number }>({
       query: ({ storeId, orderId }) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders/${orderId}`,
+      providesTags: ["Store"],
     }),
   }),
 });
