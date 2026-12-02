@@ -58,6 +58,20 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
 }
+
+/* Merchant Center form controls share one calm, high-contrast treatment. */
+.merchant-shell input,
+.merchant-shell select,
+.merchant-shell textarea {
+  border-color: var(--color-border);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.merchant-shell input:focus,
+.merchant-shell select:focus,
+.merchant-shell textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-100);
+}
 html { scroll-behavior: smooth; }
 *:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 ::selection { background-color: var(--color-primary-100); color: var(--color-primary-900); }

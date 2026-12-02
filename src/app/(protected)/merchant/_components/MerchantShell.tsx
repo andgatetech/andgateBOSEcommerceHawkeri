@@ -23,7 +23,7 @@ export default function MerchantShell({ children }: { children: React.ReactNode 
   const current = nav.find((item) => pathname.includes(`/${item.key}`) || (item.key === "overview" && (pathname === "/merchant" || pathname.endsWith("/merchant"))))?.key ?? "overview";
   const store = data?.data.items.find((item) => item.id === storeId);
 
-  return <div className="min-h-screen bg-(--color-bg)">
+  return <div className="merchant-shell min-h-screen bg-(--color-bg)">
     <header className="sticky top-0 z-30 border-b border-(--color-border) bg-white/95 backdrop-blur">
       <Container><div className="flex min-h-[4.5rem] items-center justify-between gap-4">
         <Link href="/merchant" className="flex min-w-0 items-center gap-3" aria-label="Merchant Center home">
