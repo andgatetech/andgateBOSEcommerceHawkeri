@@ -83,6 +83,7 @@ export const merchantApi = baseApi.injectEndpoints({
       query: ({ id, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${id}`, method: "PATCH", body }),
       invalidatesTags: ["Store"],
     }),
+    uploadMerchantStoreLogo: builder.mutation<{ data: { logo_path: string } }, { storeId: number; image: File }>({ query: ({ storeId, image }) => { const body = new FormData(); body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/logo`, method: "POST", body }; }, invalidatesTags: ["Store"] }),
     getMerchantProducts: builder.query<MerchantProductsResponse, { storeId: number; search?: string; active?: string; page?: number }>({
       query: ({ storeId, search, active, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, params: { search, active, page, per_page: 20 } }),
     }),
