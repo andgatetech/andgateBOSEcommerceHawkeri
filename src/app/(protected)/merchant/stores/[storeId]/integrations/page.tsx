@@ -72,6 +72,14 @@ export default function MerchantIntegrationsPage() {
       href: `/merchant/stores/${storeId}/settings`,
       action: "Open payment settings",
     },
+    {
+      title: "Data exports",
+      description: "Download store-scoped product, order, and customer CSV files.",
+      state: "ready" as State,
+      value: "Available on demand",
+      href: `/merchant/stores/${storeId}/exports`,
+      action: "Open exports",
+    },
   ];
 
   return (
