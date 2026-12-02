@@ -122,6 +122,7 @@ export const merchantApi = baseApi.injectEndpoints({
     }),
     archiveMerchantProduct: builder.mutation<void, { storeId: number; productId: number }>({ query: ({ storeId, productId }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}`, method: "DELETE" }), invalidatesTags: ["Store", "Product"] }),
     bulkArchiveMerchantProducts: builder.mutation<{ data: { archived: number } }, { storeId: number; product_ids: number[] }>({ query: ({ storeId, product_ids }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/bulk-archive`, method: "PATCH", body: { product_ids } }), invalidatesTags: ["Store", "Product"] }),
+    previewMerchantProductImport: builder.mutation<{ data: { valid_rows: Array<Record<string, string | number | null>>; errors: Array<{ line: number; message: string }>; total_valid: number; total_errors: number } }, { storeId: number; file: File }>({ query: ({ storeId, file }) => { const body = new FormData(); body.append("file", file); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/import/preview`, method: "POST", body }; } }),
     uploadMerchantProductImage: builder.mutation<{ data: { id: number; url: string } }, { storeId: number; productId: number; image: File }>({
       query: ({ storeId, productId, image }) => { const body = new FormData(); body.append("image", image); return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products/${productId}/images`, method: "POST", body }; },
       invalidatesTags: ["Product"],
