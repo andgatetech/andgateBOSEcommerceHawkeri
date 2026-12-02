@@ -83,8 +83,8 @@ export const merchantApi = baseApi.injectEndpoints({
       query: ({ id, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${id}`, method: "PATCH", body }),
       invalidatesTags: ["Store"],
     }),
-    getMerchantProducts: builder.query<MerchantProductsResponse, { storeId: number; search?: string; page?: number }>({
-      query: ({ storeId, search, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, params: { search, page, per_page: 20 } }),
+    getMerchantProducts: builder.query<MerchantProductsResponse, { storeId: number; search?: string; active?: string; page?: number }>({
+      query: ({ storeId, search, active, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/products`, params: { search, active, page, per_page: 20 } }),
     }),
     getMerchantCategories: builder.query<{ data: { items: MerchantCategory[]; pagination?: MerchantPagination } }, number | { storeId: number; search?: string; page?: number }>({
       query: (arg) => { const storeId = typeof arg === "number" ? arg : arg.storeId; return { url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/categories`, params: typeof arg === "number" ? undefined : { search: arg.search, page: arg.page, per_page: 50 } }; },
