@@ -58,7 +58,7 @@ interface MerchantOrdersResponse { data: { items: MerchantOrder[]; pagination: {
 
 export const merchantApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getMerchantDashboard: builder.query<{ data: { orders: number; pending_orders: number; revenue: number; products: number; recent_orders: Array<{ id: number; order_number: string; status: string; total: number; created_at?: string }>; low_stock_products: Array<{ id: number; product_name: string; stock_quantity: number }> } }, { storeId: number; from?: string; to?: string }>({ query: ({ storeId, from, to }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/dashboard`, params: { from, to } }) }),
+    getMerchantDashboard: builder.query<{ data: { orders: number; pending_orders: number; revenue: number; products: number; recent_orders: Array<{ id: number; order_number: string; status: string; total: number; created_at?: string }>; low_stock_products: Array<{ id: number; product_name: string; stock_quantity: number }>; sales_trend: Array<{ date: string; revenue: number; orders: number }> } }, { storeId: number; from?: string; to?: string }>({ query: ({ storeId, from, to }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/dashboard`, params: { from, to } }) }),
     getMerchantStores: builder.query<MerchantStoresResponse, void>({
       query: () => API_ROUTES.ECOMMERCE_MERCHANT.STORES,
       providesTags: ["Store"],
