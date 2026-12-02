@@ -14,6 +14,7 @@ const nav = [
   { key: "categories", label: "Categories", icon: FiLayers, href: (id?: number) => id ? `/merchant/stores/${id}/categories` : "/merchant" },
   { key: "brands", label: "Brands", icon: FiTag, href: (id?: number) => id ? `/merchant/stores/${id}/brands` : "/merchant" },
   { key: "domains", label: "Domains", icon: FiBarChart2, href: (id?: number) => id ? `/merchant/stores/${id}/domains` : "/merchant" },
+  { key: "integrations", label: "Integrations", icon: FiBarChart2, href: (id?: number) => id ? `/merchant/stores/${id}/integrations` : "/merchant" },
 ];
 
 export default function MerchantShell({ children }: { children: React.ReactNode }) {
