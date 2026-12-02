@@ -1,0 +1,10 @@
+"use client";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import Container from "@/components/shared/Container";
+import { useGetMerchantCustomerQuery } from "@/features/merchant/merchantApi";
+
+export default function MerchantCustomerPage() {
+  const { storeId: rawStoreId, customerId: rawCustomerId } = useParams<{ storeId: string; customerId: string }>(); const storeId = Number(rawStoreId); const customerId = Number(rawCustomerId); const { data, isLoading, isError } = useGetMerchantCustomerQuery({ storeId, customerId }); const customer = data?.data;
+  return <section className="min-h-[calc(100vh-220px)] bg-(--color-bg) py-10"><Container><Link href={`/merchant/stores/${storeId}/customers`} className="text-sm font-semibold text-(--color-primary)">← Customers</Link>{isLoading ? <div className="mt-6 rounded-2xl bg-white p-8">Loading customer…</div> : null}{isError || !customer ? <div className="mt-6 rounded-2xl bg-red-50 p-5 text-sm text-red-700">Could not load this customer.</div> : null}{customer ? <><h1 className="mt-5 text-3xl font-bold text-(--color-primary-900)">{customer.name || "Unnamed customer"}</h1><p className="mt-2 text-sm text-(--color-text-muted)">{customer.email || customer.mobile_number || "No contact details"}</p><div className="mt-6 rounded-2xl border border-(--color-border) bg-white p-5 shadow-sm"><h2 className="font-bold text-(--color-primary-900)">Order history</h2><div className="mt-3 divide-y">{customer.orders.map((order) => <Link key={order.id} href={`/merchant/stores/${storeId}/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm"><span className="font-semibold text-(--color-primary)">{order.order_number}</span><span className="capitalize text-(--color-text-muted)">{order.status}</span><span className="font-semibold">৳{order.total.toLocaleString("en-BD")}</span></Link>)}{!customer.orders.length ? <p className="py-5 text-sm text-(--color-text-muted)">No orders found.</p> : null}</div></div></> : null}</Container></section>;
+}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiBarChart2, FiBox, FiChevronDown, FiGrid, FiLayers, FiShoppingBag, FiTag, FiExternalLink } from "react-icons/fi";
+import { FiBarChart2, FiBox, FiChevronDown, FiGrid, FiLayers, FiShoppingBag, FiTag, FiUsers, FiExternalLink } from "react-icons/fi";
 import Container from "@/components/shared/Container";
 import { useGetMerchantStoresQuery } from "@/features/merchant/merchantApi";
 
@@ -10,6 +10,7 @@ const nav = [
   { key: "overview", label: "Overview", icon: FiGrid, href: (id?: number) => id ? `/merchant/stores/${id}` : "/merchant" },
   { key: "products", label: "Products", icon: FiBox, href: (id?: number) => id ? `/merchant/stores/${id}/products` : "/merchant" },
   { key: "orders", label: "Orders", icon: FiShoppingBag, href: (id?: number) => id ? `/merchant/stores/${id}/orders` : "/merchant" },
+  { key: "customers", label: "Customers", icon: FiUsers, href: (id?: number) => id ? `/merchant/stores/${id}/customers` : "/merchant" },
   { key: "categories", label: "Categories", icon: FiLayers, href: (id?: number) => id ? `/merchant/stores/${id}/categories` : "/merchant" },
   { key: "brands", label: "Brands", icon: FiTag, href: (id?: number) => id ? `/merchant/stores/${id}/brands` : "/merchant" },
   { key: "domains", label: "Domains", icon: FiBarChart2, href: (id?: number) => id ? `/merchant/stores/${id}/domains` : "/merchant" },

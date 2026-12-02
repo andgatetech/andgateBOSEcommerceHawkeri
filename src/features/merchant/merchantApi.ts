@@ -33,6 +33,7 @@ export interface MerchantPagination { current_page: number; last_page: number; t
 export interface MerchantProductDetails { id: number; product_name: string; images: Array<{ id: number; url: string }> }
 export interface MerchantDomain { id: number; domain: string; status: string; is_primary: boolean; verified_at?: string | null }
 export interface MerchantApplication { status: string; package?: string; applied_at?: string | null; approved_at?: string | null; rejection_reason?: string | null }
+export interface MerchantCustomer { id: number; name?: string | null; email?: string | null; mobile_number?: string | null; orders_count?: number }
 
 interface MerchantStoresResponse {
   data: { items: MerchantStore[] };
@@ -144,6 +145,8 @@ export const merchantApi = baseApi.injectEndpoints({
       query: ({ storeId, search, status, from, to, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders`, params: { search, status, from, to, page, per_page: 20 } }),
       providesTags: ["Store"],
     }),
+    getMerchantCustomers: builder.query<{ data: { items: MerchantCustomer[]; pagination: MerchantPagination } }, { storeId: number; search?: string; page?: number }>({ query: ({ storeId, search, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers`, params: { search, page, per_page: 20 } }), providesTags: ["Store"] }),
+    getMerchantCustomer: builder.query<{ data: MerchantCustomer & { orders: MerchantOrder[] } }, { storeId: number; customerId: number }>({ query: ({ storeId, customerId }) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers/${customerId}`, providesTags: ["Store"] }),
     updateMerchantOrderStatus: builder.mutation<{ data: MerchantOrder }, { storeId: number; orderId: number; status: string }>({
       query: ({ storeId, orderId, status }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders/${orderId}/status`, method: "PATCH", body: { status } }),
       invalidatesTags: ["Store"],
@@ -156,4 +159,4 @@ export const merchantApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantDashboardQuery, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantCategoryMutation, useUpdateMerchantCategoryMutation, useArchiveMerchantCategoryMutation, useGetMerchantBrandsQuery, useCreateMerchantBrandMutation, useUpdateMerchantBrandMutation, useArchiveMerchantBrandMutation, useGetMerchantDomainsQuery, useCreateMerchantDomainMutation, useGetMerchantApplicationQuery, useApplyForMerchantMutation, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useArchiveMerchantProductMutation, useBulkArchiveMerchantProductsMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useBulkUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery } = merchantApi;
+export const { useGetMerchantStoresQuery, useCreateMerchantStoreMutation, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, useGetMerchantDashboardQuery, useGetMerchantProductsQuery, useGetMerchantCategoriesQuery, useGetMerchantProductDetailsQuery, useCreateMerchantCategoryMutation, useUpdateMerchantCategoryMutation, useArchiveMerchantCategoryMutation, useGetMerchantBrandsQuery, useCreateMerchantBrandMutation, useUpdateMerchantBrandMutation, useArchiveMerchantBrandMutation, useGetMerchantDomainsQuery, useCreateMerchantDomainMutation, useGetMerchantApplicationQuery, useApplyForMerchantMutation, useCreateMerchantProductMutation, useUpdateMerchantProductMutation, useArchiveMerchantProductMutation, useBulkArchiveMerchantProductsMutation, useUploadMerchantProductImageMutation, useDeleteMerchantProductImageMutation, useGetMerchantOrdersQuery, useUpdateMerchantOrderStatusMutation, useBulkUpdateMerchantOrderStatusMutation, useGetMerchantOrderQuery, useGetMerchantCustomersQuery, useGetMerchantCustomerQuery } = merchantApi;
