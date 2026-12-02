@@ -88,6 +88,14 @@ export default function MerchantIntegrationsPage() {
       href: `/merchant/stores/${storeId}/products/import`,
       action: "Import products",
     },
+    {
+      title: "API access",
+      description: "Create and revoke read-only tokens for approved integrations.",
+      state: "ready" as State,
+      value: "One-year token expiry",
+      href: "/merchant/integrations",
+      action: "Manage API access",
+    },
   ];
 
   return (
