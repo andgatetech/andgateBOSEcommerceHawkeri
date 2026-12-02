@@ -80,6 +80,14 @@ export default function MerchantIntegrationsPage() {
       href: `/merchant/stores/${storeId}/exports`,
       action: "Open exports",
     },
+    {
+      title: "Catalog import",
+      description: "Preview and create products from a validated CSV file.",
+      state: "ready" as State,
+      value: "Creates new products only",
+      href: `/merchant/stores/${storeId}/products/import`,
+      action: "Import products",
+    },
   ];
 
   return (
