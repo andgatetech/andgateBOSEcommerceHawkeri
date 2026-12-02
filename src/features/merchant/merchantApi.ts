@@ -10,6 +10,7 @@ export interface MerchantStore {
   is_published: boolean;
   district?: string | null;
   store_contact?: string | null; store_email?: string | null; store_location?: string | null; store_address?: string | null; seo_title?: string | null; seo_description?: string | null;
+  logo_path?: string | null;
 }
 export interface MerchantProduct {
   id: number;
