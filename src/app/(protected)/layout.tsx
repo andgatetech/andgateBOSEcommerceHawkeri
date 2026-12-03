@@ -15,7 +15,8 @@ export default async function ProtectedLayout({
   children: React.ReactNode;
 }) {
   const requestHeaders = await headers();
-  if (isMerchantRequest(requestHeaders)) {
+  const requestedPath = requestHeaders.get("next-url") ?? requestHeaders.get("x-invoke-path") ?? "";
+  if (isMerchantRequest(requestHeaders) || requestedPath === "/merchant" || requestedPath.startsWith("/merchant/")) {
     return (
       <div className="min-h-screen bg-(--color-bg)">
         <ProtectedLayoutClient>{children}</ProtectedLayoutClient>
