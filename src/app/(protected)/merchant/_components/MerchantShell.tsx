@@ -22,6 +22,7 @@ import { useGetMerchantStoresQuery } from "@/features/merchant/merchantApi";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { logout } from "@/features/auth/authSlice";
 import { clearStoredAuth } from "@/features/auth/authStorage";
+import MerchantContextBar from "./MerchantContextBar";
 
 type MerchantNavItem = {
   key: string;
@@ -75,6 +76,7 @@ export default function MerchantShell({ children }: { children: React.ReactNode 
   const storeId = match ? Number(match[1]) : data?.data.items[0]?.id;
   const store = data?.data.items.find((item) => item.id === storeId);
   const current = allItems.find((item) => isActive(pathname, item))?.key ?? "overview";
+  const currentLabel = allItems.find((item) => item.key === current)?.label ?? "Overview";
   const initials = (authUser?.name || authUser?.email || "Merchant").slice(0, 1).toUpperCase();
 
   const signOut = () => {
@@ -129,7 +131,11 @@ export default function MerchantShell({ children }: { children: React.ReactNode 
       <div className="flex">
         <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white px-4 py-7 lg:block"><div className="sticky top-24">{navigation}</div></aside>
         {mobileOpen ? <div className="fixed inset-0 z-50 lg:hidden"><button className="absolute inset-0 bg-slate-950/40" aria-label="Close merchant navigation" onClick={() => setMobileOpen(false)} /><aside className="relative h-full w-[min(19rem,88vw)] overflow-y-auto bg-white px-4 py-6 shadow-2xl"><div className="mb-8 flex items-center justify-between"><span className="text-sm font-bold text-slate-900">Merchant menu</span><button type="button" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close merchant navigation" onClick={() => setMobileOpen(false)}><FiX size={20} /></button></div>{navigation}</aside></div> : null}
-        <main className="min-w-0 flex-1 pb-24 lg:pb-10">{isLoading ? <div className="sr-only" aria-live="polite">Loading stores</div> : null}{children}</main>
+        <main className="min-w-0 flex-1 pb-24 lg:pb-10">
+          <MerchantContextBar section={currentLabel} storeName={store?.store_name} />
+          {isLoading ? <div className="sr-only" aria-live="polite">Loading stores</div> : null}
+          {children}
+        </main>
       </div>
 
       <nav aria-label="Quick merchant navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur lg:hidden"><div className="mx-auto grid max-w-lg grid-cols-4 gap-1">{allItems.slice(0, 4).map((item) => { const Icon = item.icon; const active = current === item.key; return <Link key={item.key} href={item.href(storeId)} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold ${active ? "bg-orange-50 text-(--color-primary)" : "text-slate-500"}`}><Icon size={17} /><span>{item.label}</span></Link>; })}</div></nav>
