@@ -96,6 +96,14 @@ export default function MerchantIntegrationsPage() {
       href: "/merchant/integrations",
       action: "Manage API access",
     },
+    {
+      title: "Store activity",
+      description: "Review a read-only history of operational changes in this store.",
+      state: "ready" as State,
+      value: "Audited activity",
+      href: `/merchant/stores/${storeId}/activity`,
+      action: "View activity",
+    },
   ];
 
   return (
