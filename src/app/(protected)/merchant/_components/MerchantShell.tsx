@@ -13,6 +13,7 @@ import {
   FiLogOut,
   FiMenu,
   FiSettings,
+  FiShield,
   FiShoppingBag,
   FiTag,
   FiUsers,
@@ -56,6 +57,12 @@ const groups: { label: string; items: MerchantNavItem[] }[] = [
       { key: "domains", label: "Domains", icon: FiExternalLink, href: (id) => id ? `/merchant/stores/${id}/domains` : "/merchant" },
       { key: "integrations", label: "Integrations", icon: FiLayers, href: (id) => id ? `/merchant/stores/${id}/integrations` : "/merchant" },
       { key: "settings", label: "Settings", icon: FiSettings, href: (id) => id ? `/merchant/stores/${id}/settings` : "/merchant" },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { key: "security", label: "Security & sessions", icon: FiShield, href: () => "/merchant/security" },
     ],
   },
 ];
