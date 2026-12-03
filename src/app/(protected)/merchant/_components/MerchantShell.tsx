@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   FiBarChart2,
@@ -70,6 +71,7 @@ export default function MerchantShell({ children }: { children: React.ReactNode 
   const pathname = usePathname();
   const dispatch = useAppDispatch();
   const authUser = useAppSelector((state) => state.auth.user) as { name?: string; email?: string } | null;
+  const authToken = useAppSelector((state) => state.auth.token);
   const { data, isLoading } = useGetMerchantStoresQuery();
   const [mobileOpen, setMobileOpen] = useState(false);
   const match = pathname.match(/\/merchant\/stores\/(\d+)/);
@@ -83,6 +85,24 @@ export default function MerchantShell({ children }: { children: React.ReactNode 
     clearStoredAuth();
     dispatch(logout());
     window.location.href = "/login";
+  };
+
+  const openAndgateBOS = async () => {
+    if (!authToken) {
+      window.location.href = "/login";
+      return;
+    }
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/pos-sso`, {
+        method: "POST",
+        headers: { Accept: "application/json", Authorization: `Bearer ${authToken}` },
+      });
+      const result = await response.json();
+      if (!response.ok || !result?.data?.redirect_url) throw new Error("Could not open AndgateBOS");
+      window.location.assign(result.data.redirect_url);
+    } catch {
+      window.alert("Could not open AndgateBOS right now. Please try again.");
+    }
   };
 
   const navigation = (
@@ -114,13 +134,13 @@ export default function MerchantShell({ children }: { children: React.ReactNode 
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Open merchant navigation" onClick={() => setMobileOpen(true)}><FiMenu size={21} /></button>
             <Link href="/merchant" className="flex min-w-0 items-center gap-3" aria-label="Merchant Center home">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 p-1.5 ring-1 ring-orange-100"><img src="/images/hawkeri-logo.webp" alt="Hawkeri" className="max-h-full max-w-full object-contain" /></span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 p-1.5 ring-1 ring-orange-100"><Image src="/images/hawkeri-logo.webp" alt="Hawkeri" width={36} height={36} className="max-h-full max-w-full object-contain" /></span>
               <span className="min-w-0"><span className="block truncate text-[10px] font-bold uppercase tracking-[0.18em] text-(--color-primary)">Hawkeri Merchant Center</span><span className="hidden truncate text-xs text-slate-500 sm:block">Focused ecommerce workspace</span></span>
             </Link>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             {store ? <label className="relative flex items-center"><span className="sr-only">Active store</span><select value={storeId} onChange={(e) => { window.location.href = `/merchant/stores/${e.target.value}/products`; }} className="h-10 max-w-[10rem] appearance-none rounded-xl border border-slate-200 bg-white py-2 pl-3 pr-8 text-xs font-bold text-slate-800 outline-none focus:border-(--color-primary) focus:ring-2 focus:ring-orange-100 sm:max-w-[14rem] sm:text-sm"><option value={store.id}>{store.store_name}</option>{(data?.data.items ?? []).filter((item) => item.id !== store.id).map((item) => <option key={item.id} value={item.id}>{item.store_name}</option>)}</select><FiChevronDown className="pointer-events-none absolute right-2 text-slate-400" size={15} /></label> : null}
-            <a href="https://andgatebos.com" target="_blank" rel="noreferrer" className="hidden h-10 items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 text-sm font-semibold text-(--color-primary) transition hover:bg-orange-100 sm:inline-flex"><FiGrid size={15} /> Open AndgateBOS</a>
+            <button type="button" onClick={() => void openAndgateBOS()} className="hidden h-10 items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 text-sm font-semibold text-(--color-primary) transition hover:bg-orange-100 sm:inline-flex"><FiGrid size={15} /> Open AndgateBOS</button>
             {store ? <a href={`https://${store.subdomain}`} target="_blank" rel="noreferrer" className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 md:inline-flex"><FiExternalLink size={15} /> View store</a> : null}
             <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{initials}</span><span className="hidden max-w-32 truncate text-xs font-semibold text-slate-700 xl:block">{authUser?.name || authUser?.email || "Merchant"}</span></div>
             <button type="button" onClick={signOut} aria-label="Sign out" className="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600"><FiLogOut size={18} /></button>

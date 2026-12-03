@@ -1,15 +1,96 @@
 "use client";
+
 import { FormEvent, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Container from "@/components/shared/Container";
+import MerchantPageHeader from "@/components/merchant/MerchantPageHeader";
 import { useCreateMerchantProductMutation, useGetMerchantBrandsQuery, useGetMerchantCategoriesQuery } from "@/features/merchant/merchantApi";
 
 export default function NewMerchantProductPage() {
-  const { storeId: rawId } = useParams<{ storeId: string }>(); const storeId = Number(rawId); const router = useRouter();
-  const { data: categories } = useGetMerchantCategoriesQuery(storeId); const { data: brands } = useGetMerchantBrandsQuery(storeId);
+  const { storeId: rawId } = useParams<{ storeId: string }>();
+  const storeId = Number(rawId);
+  const router = useRouter();
+  const { data: categories } = useGetMerchantCategoriesQuery(storeId);
+  const { data: brands } = useGetMerchantBrandsQuery(storeId);
   const [createProduct, { isLoading, error }] = useCreateMerchantProductMutation();
-  const [name, setName] = useState(""); const [categoryId, setCategoryId] = useState(""); const [brandId, setBrandId] = useState(""); const [price, setPrice] = useState(""); const [quantity, setQuantity] = useState("0"); const [sku, setSku] = useState(""); const [description, setDescription] = useState("");
-  async function submit(event: FormEvent) { event.preventDefault(); const result = await createProduct({ storeId, product_name: name.trim(), category_id: Number(categoryId), brand_id: brandId ? Number(brandId) : undefined, price: Number(price), quantity: Number(quantity), sku: sku.trim() || undefined, description: description.trim() || undefined }); if ("data" in result && result.data?.data?.id) router.replace(`/merchant/stores/${storeId}/products/${result.data.data.id}/edit`); }
-  return <section className="min-h-[calc(100vh-220px)] bg-(--color-bg) py-10"><Container><Link href={`/merchant/stores/${storeId}/products`} className="text-sm font-semibold text-(--color-primary)">← Back to products</Link><div className="mx-auto mt-5 max-w-2xl rounded-3xl border border-(--color-border) bg-white p-7 shadow-sm md:p-10"><h1 className="text-3xl font-bold text-(--color-primary-900)">Add product</h1><p className="mt-2 text-sm text-(--color-text-muted)">Create a product with its initial price and stock.</p><form onSubmit={submit} className="mt-7 space-y-5"><div><label className="mb-1.5 block text-sm font-semibold">Product name</label><input required value={name} onChange={(e) => setName(e.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) px-4" /></div><div><label className="mb-1.5 block text-sm font-semibold">Category</label><select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) bg-white px-4"><option value="">Select category</option>{categories?.data.items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div><div><label className="mb-1.5 block text-sm font-semibold">Brand <span className="font-normal text-(--color-text-muted)">(optional)</span></label><select value={brandId} onChange={(e) => setBrandId(e.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) bg-white px-4"><option value="">No brand</option>{brands?.data.items.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div><div className="grid gap-4 sm:grid-cols-2"><div><label className="mb-1.5 block text-sm font-semibold">Selling price (৳)</label><input required min="0" step="0.01" type="number" value={price} onChange={(e) => setPrice(e.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) px-4" /></div><div><label className="mb-1.5 block text-sm font-semibold">Opening stock</label><input min="0" step="0.01" type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) px-4" /></div></div><div><label className="mb-1.5 block text-sm font-semibold">SKU <span className="font-normal text-(--color-text-muted)">(optional)</span></label><input value={sku} onChange={(e) => setSku(e.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) px-4" /></div><div><label className="mb-1.5 block text-sm font-semibold">Description <span className="font-normal text-(--color-text-muted)">(optional)</span></label><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className="w-full rounded-xl border border-(--color-border) px-4 py-3" /></div>{error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Could not create this product. Check the category and brand.</p> : null}<button disabled={isLoading || !categoryId} className="w-full rounded-xl bg-(--color-primary) py-3.5 text-sm font-bold text-white disabled:opacity-50">{isLoading ? "Creating product…" : "Create product"}</button></form></div></Container></section>;
+  const [name, setName] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [brandId, setBrandId] = useState("");
+  const [price, setPrice] = useState("");
+  const [quantity, setQuantity] = useState("0");
+  const [sku, setSku] = useState("");
+  const [description, setDescription] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const result = await createProduct({
+      storeId,
+      product_name: name.trim(),
+      category_id: Number(categoryId),
+      brand_id: brandId ? Number(brandId) : undefined,
+      price: Number(price),
+      quantity: Number(quantity),
+      sku: sku.trim() || undefined,
+      description: description.trim() || undefined,
+    });
+    if ("data" in result && result.data?.data?.id) {
+      router.replace(`/merchant/stores/${storeId}/products/${result.data.data.id}/edit`);
+    }
+  }
+
+  return (
+    <section className="min-h-[calc(100vh-220px)] bg-(--color-bg) py-10">
+      <Container>
+        <MerchantPageHeader
+          eyebrow="Catalog"
+          title="Add product"
+          description="Create the product basics first, then add photos and storefront visibility from the edit page."
+          backHref={`/merchant/stores/${storeId}/products`}
+          backLabel="Products"
+        />
+        <div className="mx-auto mt-7 max-w-2xl rounded-3xl border border-(--color-border) bg-white p-7 shadow-sm md:p-10">
+          <form onSubmit={submit} className="space-y-5">
+            <div>
+              <label htmlFor="product-name" className="mb-1.5 block text-sm font-semibold">Product name</label>
+              <input id="product-name" required value={name} onChange={(event) => setName(event.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) px-4" />
+            </div>
+            <div>
+              <label htmlFor="product-category" className="mb-1.5 block text-sm font-semibold">Category</label>
+              <select id="product-category" required value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) bg-white px-4">
+                <option value="">Select category</option>
+                {categories?.data.items.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="product-brand" className="mb-1.5 block text-sm font-semibold">Brand <span className="font-normal text-(--color-text-muted)">(optional)</span></label>
+              <select id="product-brand" value={brandId} onChange={(event) => setBrandId(event.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) bg-white px-4">
+                <option value="">No brand</option>
+                {brands?.data.items.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}
+              </select>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="product-price" className="mb-1.5 block text-sm font-semibold">Selling price (৳)</label>
+                <input id="product-price" required min="0" step="0.01" type="number" value={price} onChange={(event) => setPrice(event.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) px-4" />
+              </div>
+              <div>
+                <label htmlFor="product-quantity" className="mb-1.5 block text-sm font-semibold">Opening stock</label>
+                <input id="product-quantity" min="0" step="0.01" type="number" value={quantity} onChange={(event) => setQuantity(event.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) px-4" />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="product-sku" className="mb-1.5 block text-sm font-semibold">SKU <span className="font-normal text-(--color-text-muted)">(optional)</span></label>
+              <input id="product-sku" value={sku} onChange={(event) => setSku(event.target.value)} className="h-12 w-full rounded-xl border border-(--color-border) px-4" />
+            </div>
+            <div>
+              <label htmlFor="product-description" className="mb-1.5 block text-sm font-semibold">Description <span className="font-normal text-(--color-text-muted)">(optional)</span></label>
+              <textarea id="product-description" value={description} onChange={(event) => setDescription(event.target.value)} rows={4} className="w-full rounded-xl border border-(--color-border) px-4 py-3" />
+            </div>
+            {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Could not create this product. Check the category and brand.</p> : null}
+            <button disabled={isLoading || !categoryId} className="w-full rounded-xl bg-(--color-primary) py-3.5 text-sm font-bold text-white disabled:opacity-50">{isLoading ? "Creating product…" : "Create product"}</button>
+          </form>
+        </div>
+      </Container>
+    </section>
+  );
 }
