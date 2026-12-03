@@ -5,7 +5,7 @@ import { getSharedBrands, getSharedCategories, getSharedStores } from "@/lib/cat
 import { ProductDataProvider } from "@/lib/product-data-context";
 import ProtectedLayoutClient from "./ProtectedLayoutClient";
 import { headers } from "next/headers";
-import { isMerchantHost } from "@/lib/merchantHost";
+import { isMerchantRequest } from "@/lib/merchantHost";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export default async function ProtectedLayout({
   children: React.ReactNode;
 }) {
   const requestHeaders = await headers();
-  if (isMerchantHost(requestHeaders.get("host")) || requestHeaders.get("x-hawkeri-surface") === "merchant") {
+  if (isMerchantRequest(requestHeaders)) {
     return (
       <div className="min-h-screen bg-(--color-bg)">
         <ProtectedLayoutClient>{children}</ProtectedLayoutClient>

@@ -6,7 +6,7 @@ import ScrollToTop from "@/components/shared/ScrollToTop";
 import { getSharedBrands, getSharedCategories, getSharedStores } from "@/lib/catalog";
 import { ProductDataProvider } from "@/lib/product-data-context";
 import { headers } from "next/headers";
-import { isMerchantHost } from "@/lib/merchantHost";
+import { isMerchantRequest } from "@/lib/merchantHost";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const requestHeaders = await headers();
-  if (isMerchantHost(requestHeaders.get("host")) || requestHeaders.get("x-hawkeri-surface") === "merchant") {
+  if (isMerchantRequest(requestHeaders)) {
     return <div className="min-h-screen bg-(--color-bg)">{children}</div>;
   }
 

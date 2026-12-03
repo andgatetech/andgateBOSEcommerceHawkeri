@@ -9,7 +9,9 @@ export function proxy(request: NextRequest) {
   if (host === "merchant.hawkeri.com" && request.nextUrl.pathname === "/") {
     const url = request.nextUrl.clone();
     url.pathname = "/merchant";
-    return NextResponse.redirect(url);
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-hawkeri-surface", "merchant");
+    return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
   }
 
   if (host === "merchant.hawkeri.com") {
