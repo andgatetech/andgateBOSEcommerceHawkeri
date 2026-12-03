@@ -7,6 +7,7 @@ import Container from "@/components/shared/Container";
 import { useGetMerchantApplicationQuery, useGetMerchantStoresQuery, usePublishMerchantStoreMutation, useUnpublishMerchantStoreMutation, useUpdateMerchantStoreMutation, type MerchantStore } from "@/features/merchant/merchantApi";
 import { ROUTES } from "@/config/routes";
 import StoreMetrics from "./_components/StoreMetrics";
+import PlatformBoundaryCard from "./_components/PlatformBoundaryCard";
 
 export default function MerchantCenterPage() {
   const { data, isLoading, isError } = useGetMerchantStoresQuery();
@@ -36,12 +37,14 @@ export default function MerchantCenterPage() {
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-(--color-primary)">Merchant Center</p>
-            <h1 className="mt-2 text-3xl font-bold text-(--color-primary-900) md:text-4xl">Your Hawkeri stores</h1>
-            <p className="mt-2 text-sm text-(--color-text-muted)">Manage your online storefronts from one simple workspace.</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-(--color-primary)">Hawkeri Merchant Center</p>
+            <h1 className="mt-2 text-3xl font-bold text-(--color-primary-900) md:text-4xl">Run your online store</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-(--color-text-muted)">Products, orders, customers and storefront settings in one focused ecommerce workspace—using the same account you use for AndgateBOS.</p>
           </div>
           {approved ? <Link href={ROUTES.MERCHANT_ONBOARDING} className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-3 text-sm font-bold text-white hover:bg-(--color-primary-dark)"><FiPlus /> Create store</Link> : <Link href="/merchant/application" className="inline-flex items-center gap-2 rounded-xl border border-(--color-primary) px-4 py-3 text-sm font-bold text-(--color-primary)">{application?.data.status === "pending" ? "Application pending" : "Apply to become a merchant"}</Link>}
         </div>
+
+        <PlatformBoundaryCard />
 
         {isLoading ? <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-live="polite" aria-label="Loading stores">{[1, 2, 3].map((item) => <div key={item} className="animate-pulse rounded-2xl border border-(--color-border) bg-white p-6"><div className="h-11 w-11 rounded-xl bg-(--color-primary-50)"/><div className="mt-5 h-5 w-2/3 rounded bg-(--color-bg)"/><div className="mt-2 h-4 w-1/2 rounded bg-(--color-bg)"/><div className="mt-6 grid grid-cols-2 gap-3"><div className="h-14 rounded-xl bg-(--color-bg)"/><div className="h-14 rounded-xl bg-(--color-bg)"/></div></div>)}</div> : null}
         {isError ? <div role="alert" className="mt-8 rounded-2xl bg-red-50 p-5 text-sm text-red-700">We could not load your stores. Please refresh and try again.</div> : null}
