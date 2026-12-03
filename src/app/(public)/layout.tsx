@@ -5,12 +5,19 @@ import PwaInstallButton from "@/components/shared/PwaInstallButton";
 import ScrollToTop from "@/components/shared/ScrollToTop";
 import { getSharedBrands, getSharedCategories, getSharedStores } from "@/lib/catalog";
 import { ProductDataProvider } from "@/lib/product-data-context";
+import { headers } from "next/headers";
+import { isMerchantHost } from "@/lib/merchantHost";
 
 export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const requestHeaders = await headers();
+  if (isMerchantHost(requestHeaders.get("host"))) {
+    return <div className="min-h-screen bg-(--color-bg)">{children}</div>;
+  }
+
   const [categories, brands, stores] = await Promise.all([
     getSharedCategories(),
     getSharedBrands(),

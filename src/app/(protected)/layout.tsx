@@ -4,12 +4,23 @@ import MobileBottomNav from "@/components/shared/MobileBottomNav";
 import { getSharedBrands, getSharedCategories, getSharedStores } from "@/lib/catalog";
 import { ProductDataProvider } from "@/lib/product-data-context";
 import ProtectedLayoutClient from "./ProtectedLayoutClient";
+import { headers } from "next/headers";
+import { isMerchantHost } from "@/lib/merchantHost";
 
 export default async function ProtectedLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const requestHeaders = await headers();
+  if (isMerchantHost(requestHeaders.get("host"))) {
+    return (
+      <div className="min-h-screen bg-(--color-bg)">
+        <ProtectedLayoutClient>{children}</ProtectedLayoutClient>
+      </div>
+    );
+  }
+
   const [categories, brands, stores] = await Promise.all([
     getSharedCategories(),
     getSharedBrands(),

@@ -1,12 +1,32 @@
 import type { Metadata } from "next";
 import LoginForm from "./_components/LoginForm";
+import { headers } from "next/headers";
+import { isMerchantHost } from "@/lib/merchantHost";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Login",
   description: "Sign in to your Hawkeri account.",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const merchantMode = isMerchantHost((await headers()).get("host"));
+
+  if (merchantMode) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10 sm:px-6">
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl lg:grid-cols-[1.05fr_0.95fr]">
+          <section className="relative hidden overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-orange-950 px-10 py-14 text-white lg:flex lg:flex-col lg:justify-between">
+            <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-orange-500/20 blur-2xl" />
+            <div className="relative"><div className="mb-10 flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white p-2"><img src="/images/hawkeri-logo.webp" alt="Hawkeri" className="max-h-full max-w-full object-contain" /></span><span><span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-orange-300">Hawkeri</span><span className="block text-sm font-semibold">Merchant Center</span></span></div><p className="mb-4 max-w-md text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Your store, your way</p><h1 className="max-w-md text-4xl font-bold leading-tight">Run your online business with clarity.</h1><p className="mt-5 max-w-md text-base leading-7 text-slate-300">Manage products, orders, customers and store settings from one focused workspace built for Hawkeri merchants.</p></div>
+            <p className="relative text-xs text-slate-400">Need a merchant account? Apply at <Link href="/become-partner" className="font-semibold text-orange-300 hover:text-orange-200">Become a partner</Link>.</p>
+          </section>
+          <section className="flex min-h-[34rem] flex-col justify-center px-6 py-10 sm:px-12 lg:px-14"><div className="mb-8 lg:hidden"><div className="mb-5 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 p-2"><img src="/images/hawkeri-logo.webp" alt="Hawkeri" className="max-h-full max-w-full object-contain" /></span><span className="text-sm font-bold text-slate-900">Hawkeri Merchant Center</span></div><p className="text-sm text-slate-500">A focused workspace for running your store.</p></div><div className="mb-7"><p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-(--color-primary)">Merchant access</p><h2 className="text-3xl font-bold text-slate-950">Welcome back</h2><p className="mt-2 text-sm text-slate-500">Sign in to manage your approved Hawkeri store.</p></div><LoginForm merchantMode /></section>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <div className="min-h-[calc(100vh-200px)] flex items-center justify-center py-10 px-6">
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-5 bg-white rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.08)] border border-(--color-border) overflow-hidden min-h-[560px]">

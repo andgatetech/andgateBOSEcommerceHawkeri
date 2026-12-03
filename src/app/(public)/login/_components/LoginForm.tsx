@@ -35,7 +35,7 @@ function getApiErrors(error: unknown): FormErrors {
   };
 }
 
-export default function LoginForm() {
+export default function LoginForm({ merchantMode = false }: { merchantMode?: boolean }) {
   const [showPassword, setShowPassword] = useState(false);
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -48,7 +48,7 @@ export default function LoginForm() {
 
   const redirectAfterAuth = () => {
     const callbackUrl = searchParams.get("callbackUrl");
-    router.replace(callbackUrl || ROUTES.HOME);
+    router.replace(callbackUrl || (merchantMode ? ROUTES.MERCHANT : ROUTES.HOME));
   };
 
   useEffect(() => {
@@ -58,9 +58,9 @@ export default function LoginForm() {
 
     if (isAuthenticated && !isTokenExpired(expiresAt)) {
       const callbackUrl = searchParams.get("callbackUrl");
-      router.replace(callbackUrl || ROUTES.HOME);
+      router.replace(callbackUrl || (merchantMode ? ROUTES.MERCHANT : ROUTES.HOME));
     }
-  }, [expiresAt, isAuthenticated, isHydrated, router, searchParams]);
+  }, [expiresAt, isAuthenticated, isHydrated, merchantMode, router, searchParams]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -100,8 +100,8 @@ export default function LoginForm() {
     <form className="space-y-5" onSubmit={handleSubmit}>
       {/* Email or Mobile */}
       <div>
-        <label htmlFor="login" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-          Email or Mobile Number
+          <label htmlFor="login" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
+          {merchantMode ? "Merchant email or mobile" : "Email or Mobile Number"}
         </label>
         <div className="relative">
           <FiMail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" size={18} />
@@ -110,7 +110,7 @@ export default function LoginForm() {
             type="text"
             value={login}
             onChange={(event) => setLogin(event.target.value)}
-            placeholder="you@example.com or 01700000000"
+            placeholder={merchantMode ? "merchant@example.com" : "you@example.com or 01700000000"}
             className="w-full pl-11 pr-4 py-3 rounded-lg border border-[var(--color-border)] bg-white text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-100)] outline-none transition"
           />
         </div>
@@ -125,7 +125,7 @@ export default function LoginForm() {
           <label htmlFor="password" className="block text-sm font-medium text-[var(--color-text)]">
             Password
           </label>
-          <Link
+        <Link
             href="/login#forgot-password"
             className="text-xs text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium transition"
           >
@@ -193,9 +193,9 @@ export default function LoginForm() {
 
       {/* Register link */}
       <p className="text-center text-sm text-[var(--color-text-muted)]">
-        Don&apos;t have an account?{" "}
+        {merchantMode ? "Not a merchant yet?" : "Don&apos;t have an account?"}{" "}
         <Link
-          href={ROUTES.REGISTER}
+          href={merchantMode ? ROUTES.BECOME_PARTNER : ROUTES.REGISTER}
           className="text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-semibold transition"
         >
           Create Account
