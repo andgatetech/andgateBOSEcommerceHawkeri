@@ -7,6 +7,8 @@ import ProtectedLayoutClient from "./ProtectedLayoutClient";
 import { headers } from "next/headers";
 import { isMerchantHost } from "@/lib/merchantHost";
 
+export const dynamic = "force-dynamic";
+
 export default async function ProtectedLayout({
   children,
 }: {

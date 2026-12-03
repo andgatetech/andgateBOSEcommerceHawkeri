@@ -8,6 +8,8 @@ import { ProductDataProvider } from "@/lib/product-data-context";
 import { headers } from "next/headers";
 import { isMerchantHost } from "@/lib/merchantHost";
 
+export const dynamic = "force-dynamic";
+
 export default async function PublicLayout({
   children,
 }: {
