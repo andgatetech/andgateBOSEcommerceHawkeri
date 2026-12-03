@@ -9,6 +9,15 @@ export function proxy(request: NextRequest) {
   if (host === "merchant.hawkeri.com" && request.nextUrl.pathname === "/") {
     const url = request.nextUrl.clone();
     url.pathname = "/merchant";
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",", 1)[0].trim() || host;
+    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",", 1)[0].trim();
+    if (forwardedHost) {
+      url.host = forwardedHost;
+      url.port = "";
+    }
+    if (forwardedProto === "http" || forwardedProto === "https") {
+      url.protocol = `${forwardedProto}:`;
+    }
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-hawkeri-surface", "merchant");
     return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
