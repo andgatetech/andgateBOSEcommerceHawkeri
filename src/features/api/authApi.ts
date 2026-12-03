@@ -35,6 +35,22 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Auth"],
     }),
+
+    forgotPassword: builder.mutation<{ message?: string }, { email: string }>({
+      query: (data) => ({
+        url: API_ROUTES.ECOMMERCE_AUTH.FORGOT_PASSWORD,
+        method: "POST",
+        body: data,
+      }),
+    }),
+
+    resetPassword: builder.mutation<{ message?: string }, { token: string; email: string; password: string; password_confirmation: string }>({
+      query: (data) => ({
+        url: API_ROUTES.ECOMMERCE_AUTH.RESET_PASSWORD,
+        method: "POST",
+        body: data,
+      }),
+    }),
   }),
 });
 
@@ -42,4 +58,6 @@ export const {
   useLoginMutation,
   useRegisterMutation,
   useGoogleAuthMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
 } = authApi;

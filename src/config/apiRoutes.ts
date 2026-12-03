@@ -3,6 +3,8 @@ export const API_ROUTES = {
     LOGIN: "/login",
     REGISTER: "/register",
     GOOGLE: "/auth/google",
+    FORGOT_PASSWORD: "/forgot-password",
+    RESET_PASSWORD: "/reset-password",
   },
   ECOMMERCE_CATALOG: {
     CATEGORIES: "/categories",

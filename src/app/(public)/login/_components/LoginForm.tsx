@@ -126,7 +126,7 @@ export default function LoginForm({ merchantMode = false }: { merchantMode?: boo
             Password
           </label>
         <Link
-            href="/login#forgot-password"
+            href="/forgot-password"
             className="text-xs text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium transition"
           >
             Forgot password?
