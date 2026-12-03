@@ -3,6 +3,8 @@ export const API_ROUTES = {
     LOGIN: "/login",
     REGISTER: "/register",
     GOOGLE: "/auth/google",
+    ME: "/auth/me",
+    LOGOUT: "/auth/logout",
     FORGOT_PASSWORD: "/forgot-password",
     RESET_PASSWORD: "/reset-password",
   },

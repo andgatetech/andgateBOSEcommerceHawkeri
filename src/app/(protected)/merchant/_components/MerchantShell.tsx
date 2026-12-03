@@ -82,6 +82,11 @@ export default function MerchantShell({ children }: { children: React.ReactNode 
   const initials = (authUser?.name || authUser?.email || "Merchant").slice(0, 1).toUpperCase();
 
   const signOut = () => {
+    void fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      credentials: "include",
+    });
     clearStoredAuth();
     dispatch(logout());
     window.location.href = "/login";
@@ -95,7 +100,8 @@ export default function MerchantShell({ children }: { children: React.ReactNode 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/pos-sso`, {
         method: "POST",
-        headers: { Accept: "application/json", Authorization: `Bearer ${authToken}` },
+        headers: { Accept: "application/json", ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) },
+        credentials: "include",
       });
       const result = await response.json();
       if (!response.ok || !result?.data?.redirect_url) throw new Error("Could not open AndgateBOS");

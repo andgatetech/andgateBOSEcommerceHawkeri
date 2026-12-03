@@ -12,6 +12,7 @@ import type { RootState } from "@/lib/store";
 
 const baseQuery = fetchBaseQuery({
   baseUrl: process.env.NEXT_PUBLIC_API_URL,
+  credentials: "include",
   prepareHeaders: (headers, { endpoint, getState }) => {
     headers.set("Accept", "application/json");
 

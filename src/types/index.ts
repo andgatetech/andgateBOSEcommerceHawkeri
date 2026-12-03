@@ -1,5 +1,6 @@
 export interface User {
   id: number;
+  has_bos_account?: boolean;
   name: string;
   email: string | null;
   mobile_number: string | null;

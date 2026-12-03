@@ -8,7 +8,7 @@ import { ROUTES } from "@/config/routes";
 import { useRegisterMutation } from "@/features/api/authApi";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { setCredentials } from "@/features/auth/authSlice";
-import { saveStoredAuth, isTokenExpired } from "@/features/auth/authStorage";
+import { isTokenExpired } from "@/features/auth/authStorage";
 import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { ApiResponse, AuthData } from "@/types";
 import GoogleSignInButton from "@/features/auth/GoogleSignInButton";
@@ -107,7 +107,6 @@ export default function RegisterForm() {
       }).unwrap();
       const authData: AuthData = response.data;
 
-      saveStoredAuth(authData);
       dispatch(setCredentials(authData));
       redirectAfterAuth();
     } catch (error) {

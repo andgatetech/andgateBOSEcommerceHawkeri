@@ -4,7 +4,6 @@ import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { setCredentials } from "@/features/auth/authSlice";
-import { saveStoredAuth } from "@/features/auth/authStorage";
 import { useGoogleAuthMutation } from "@/features/api/authApi";
 import { useAppDispatch } from "@/lib/hooks";
 import type { ApiResponse, AuthData } from "@/types";
@@ -154,7 +153,6 @@ export default function GoogleSignInButton({
         }).unwrap();
 
         const authData = result.data;
-        saveStoredAuth(authData);
         dispatch(setCredentials(authData));
         onAuthenticated(authData);
       } catch (error) {

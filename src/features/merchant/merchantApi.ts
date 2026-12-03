@@ -31,7 +31,7 @@ export interface MerchantCategory { id: number; name: string; }
 export interface MerchantBrand { id: number; name: string; image_url?: string | null; }
 export interface MerchantPagination { current_page: number; last_page: number; total: number; has_more_pages: boolean; }
 export interface MerchantProductDetails { id: number; product_name: string; stock_quantity?: number; images: Array<{ id: number; url: string }> }
-export interface MerchantDomain { id: number; domain: string; status: string; is_primary: boolean; verified_at?: string | null }
+export interface MerchantDomain { id: number; domain: string; status: string; is_primary: boolean; verified_at?: string | null; verification?: { type: "TXT"; host: string; value: string } | null }
 export interface MerchantApplication { status: string; package?: string; applied_at?: string | null; approved_at?: string | null; rejection_reason?: string | null }
 export interface MerchantCustomer { id: number; name?: string | null; email?: string | null; mobile_number?: string | null; orders_count?: number; notes?: string | null; tags?: string[]; status?: string }
 
@@ -128,6 +128,10 @@ export const merchantApi = baseApi.injectEndpoints({
       query: ({ storeId, domain }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/domains`, method: "POST", body: { domain } }),
       invalidatesTags: ["Store"],
     }),
+    verifyMerchantDomain: builder.mutation<{ data: MerchantDomain }, { storeId: number; domainId: number }>({
+      query: ({ storeId, domainId }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/domains/${domainId}/verify`, method: "POST" }),
+      invalidatesTags: ["Store"],
+    }),
     getMerchantApplication: builder.query<{ data: MerchantApplication }, void>({ query: () => "/merchant/application" }),
     applyForMerchant: builder.mutation<{ data: MerchantApplication }, { store_name: string; store_type?: string; district?: string; store_contact?: string }>({ query: (body) => ({ url: "/merchant/application", method: "POST", body }) }),
     createMerchantProduct: builder.mutation<{ data: MerchantProduct }, CreateMerchantProductRequest>({
@@ -196,6 +200,7 @@ export const useCreateMerchantIntegrationTokenMutation = merchantApi.useCreateMe
 export const useRevokeMerchantIntegrationTokenMutation = merchantApi.useRevokeMerchantIntegrationTokenMutation;
 export const useGetMerchantAnalyticsQuery = merchantApi.useGetMerchantAnalyticsQuery;
 export const useCreateMerchantDomainMutation = merchantApi.useCreateMerchantDomainMutation;
+export const useVerifyMerchantDomainMutation = merchantApi.useVerifyMerchantDomainMutation;
 export const useGetMerchantSyncStatusQuery = merchantApi.useGetMerchantSyncStatusQuery;
 export const useGetMerchantAccountingPreviewQuery = merchantApi.useGetMerchantAccountingPreviewQuery;
 export const useGetMerchantActivityQuery = merchantApi.useGetMerchantActivityQuery;

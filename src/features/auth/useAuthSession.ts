@@ -11,6 +11,11 @@ export function useAuthSession() {
   const router = useRouter();
 
   function logoutAndRedirect(pathname = ROUTES.LOGIN) {
+    void fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      credentials: "include",
+    });
     clearStoredAuth();
     dispatch(logout());
     router.push(pathname);

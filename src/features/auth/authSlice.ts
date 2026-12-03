@@ -27,7 +27,7 @@ const authSlice = createSlice({
     },
     setUser: (state, action: PayloadAction<User | null>) => {
       state.user = action.payload;
-      state.isAuthenticated = Boolean(action.payload && state.token);
+      state.isAuthenticated = Boolean(action.payload);
     },
     setHydrated: (state, action: PayloadAction<boolean>) => {
       state.isHydrated = action.payload;
