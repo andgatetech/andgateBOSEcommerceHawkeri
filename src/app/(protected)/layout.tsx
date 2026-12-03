@@ -32,14 +32,13 @@ export default async function ProtectedLayout({
 
   return (
     <div>
-      <Navbar categories={categories} brands={brands} stores={stores} />
+      <div className="merchant-customer-chrome"><Navbar categories={categories} brands={brands} stores={stores} /></div>
       <ProductDataProvider categories={categories} brands={brands}>
         <main className="pb-16 xl:pb-0">
           <ProtectedLayoutClient>{children}</ProtectedLayoutClient>
         </main>
       </ProductDataProvider>
-      <Footer />
-      <MobileBottomNav />
+      <div className="merchant-customer-chrome"><Footer /><MobileBottomNav /></div>
     </div>
   );
 }

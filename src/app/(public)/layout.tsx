@@ -28,14 +28,11 @@ export default async function PublicLayout({
 
   return (
     <div>
-      <Navbar categories={categories} brands={brands} stores={stores} />
+      <div className="merchant-customer-chrome"><Navbar categories={categories} brands={brands} stores={stores} /></div>
       <ProductDataProvider categories={categories} brands={brands}>
         <main className="pb-16 xl:pb-0">{children}</main>
       </ProductDataProvider>
-      <Footer />
-      <MobileBottomNav />
-      <PwaInstallButton />
-      <ScrollToTop />
+      <div className="merchant-customer-chrome"><Footer /><MobileBottomNav /><PwaInstallButton /><ScrollToTop /></div>
     </div>
   );
 }

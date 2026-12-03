@@ -406,3 +406,6 @@ body[data-cart-drawer-open="true"] .product-detail-sticky-atc {
   pointer-events: none !important;
   visibility: hidden !important;
 }
+html[data-hawkeri-surface="merchant"] .merchant-customer-chrome {
+  display: none !important;
+}
