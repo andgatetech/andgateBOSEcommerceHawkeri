@@ -27,6 +27,13 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Reject retired API domain references
+        run: |
+          retired_api='api.andgatepos.com'
+          if rg -n --hidden --glob '!node_modules/**' --glob '!.github/workflows/ci.yml' "$retired_api" .; then
+            echo 'Retired API domain reference found. Use api.andgatebos.com.' >&2
+            exit 1
+          fi
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run build

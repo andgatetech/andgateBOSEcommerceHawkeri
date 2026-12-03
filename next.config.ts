@@ -98,7 +98,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "api.andgatepos.com",
+        hostname: "api.andgatebos.com",
         pathname: "/**",
       },
     ],

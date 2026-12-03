@@ -32,10 +32,10 @@ export default function proxy(request: NextRequest) {
     ? `script-src 'self' 'nonce-${nonce}' 'unsafe-eval' https://accounts.google.com https://connect.facebook.net`
     : `script-src 'self' 'nonce-${nonce}' https://accounts.google.com https://connect.facebook.net`;
 
-  const imageSources = cspSources("'self'", "data:", "blob:", "https://api.andgatepos.com", "https://www.facebook.com", imageOrigin);
+  const imageSources = cspSources("'self'", "data:", "blob:", "https://api.andgatebos.com", "https://www.facebook.com", imageOrigin);
   const connectSources = cspSources(
     "'self'",
-    "https://api.andgatepos.com",
+    "https://api.andgatebos.com",
     "https://accounts.google.com",
     "https://www.facebook.com",
     apiOrigin,

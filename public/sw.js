@@ -1,10 +1,10 @@
-const CACHE_VERSION = "home-20261122";
+const CACHE_VERSION = "home-20261203";
 const STATIC_CACHE = `hawkeri-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `hawkeri-images-${CACHE_VERSION}`;
 const PAGE_CACHE = `hawkeri-pages-${CACHE_VERSION}`;
 
 const STATIC_EXTENSIONS = /\.(js|css|woff2?|ttf|otf|eot|ico|svg|png|jpg|jpeg|webp|avif)$/i;
-const API_ORIGIN = "https://api.andgatepos.com";
+const API_ORIGIN = "https://api.andgatebos.com";
 const OFFLINE_URL = "/offline";
 
 const ALL_CACHES = [STATIC_CACHE, IMAGE_CACHE, PAGE_CACHE];
