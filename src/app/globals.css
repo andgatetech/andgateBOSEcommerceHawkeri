@@ -409,3 +409,18 @@ body[data-cart-drawer-open="true"] .product-detail-sticky-atc {
 html[data-hawkeri-surface="merchant"] .merchant-customer-chrome {
   display: none !important;
 }
+
+/* Keep the install prompt in its own floating zone. It clears the mobile
+   bottom navigation and sits beside (rather than over) the desktop scroll-top
+   control. Dialogs such as the cart drawer use a higher layer. */
+.pwa-install-button {
+  right: 1rem;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1280px) {
+  .pwa-install-button {
+    right: 6rem;
+    bottom: 1.5rem;
+  }
+}

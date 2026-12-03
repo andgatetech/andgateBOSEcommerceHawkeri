@@ -60,11 +60,11 @@ export default function PwaInstallButton() {
   if (!installPrompt || dismissed || installed) return null;
 
   return (
-    <div className="fixed bottom-[82px] right-4 z-40 flex items-center gap-2 rounded-full border border-(--color-border) bg-white p-1.5 shadow-[0_18px_40px_rgba(15,23,42,0.18)] xl:bottom-6">
+    <div className="pwa-install-button fixed z-40 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border border-(--color-border) bg-white p-1.5 shadow-[0_18px_40px_rgba(15,23,42,0.18)]">
       <button
         type="button"
         onClick={handleInstall}
-        className="inline-flex items-center gap-2 rounded-full bg-(--color-primary) px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-(--color-primary-dark)"
+        className="inline-flex min-w-0 items-center gap-2 whitespace-nowrap rounded-full bg-(--color-primary) px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-(--color-primary-dark)"
       >
         <FiDownload className="text-[16px]" />
         Install App
