@@ -13,7 +13,7 @@ export default async function ProtectedLayout({
   children: React.ReactNode;
 }) {
   const requestHeaders = await headers();
-  if (isMerchantHost(requestHeaders.get("host"))) {
+  if (isMerchantHost(requestHeaders.get("host")) || requestHeaders.get("x-hawkeri-surface") === "merchant") {
     return (
       <div className="min-h-screen bg-(--color-bg)">
         <ProtectedLayoutClient>{children}</ProtectedLayoutClient>

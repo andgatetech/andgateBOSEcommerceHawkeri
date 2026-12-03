@@ -11,6 +11,13 @@ export function proxy(request: NextRequest) {
     url.pathname = "/merchant";
     return NextResponse.redirect(url);
   }
+
+  if (host === "merchant.hawkeri.com") {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-hawkeri-surface", "merchant");
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
   return NextResponse.next();
 }
 
