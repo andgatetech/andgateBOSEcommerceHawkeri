@@ -1,18 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FaUser,
   FaBars,
   FaTimes,
   FaChevronDown,
-  FaHome,
-  FaFireAlt,
-  FaHeart,
   FaStore,
-  FaThLarge,
   FaWineBottle,
 } from "react-icons/fa";
 import Logo from "../Logo";
@@ -21,15 +16,6 @@ import { ROUTES } from "@/config/routes";
 import { useAppSelector } from "@/lib/hooks";
 import { useAuthSession } from "@/features/auth/useAuthSession";
 import CartIconAnimation from "@/app/(protected)/cart/_components/CartIconAnimation";
-
-const mobileQuickLinks = [
-  { label: "Home", href: ROUTES.HOME, icon: FaHome },
-  { label: "Deals", href: ROUTES.DEAL_OF_DAY, icon: FaFireAlt },
-  { label: "Categories", href: ROUTES.CATEGORY, icon: FaThLarge },
-  { label: "Popular", href: ROUTES.POPULAR_PRODUCT, icon: FaHeart },
-  { label: "Stores", href: ROUTES.STORE, icon: FaStore },
-  { label: "Brands", href: ROUTES.BRAND, icon: FaWineBottle },
-];
 
 const mobileNavLinks = [
   { label: "Home", href: ROUTES.HOME },
@@ -52,7 +38,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
-  const pathname = usePathname();
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const { isAuthenticated, isHydrated, user } = useAppSelector((state) => state.auth);
   const { logoutAndRedirect } = useAuthSession();
   const showAuthenticatedMenu = isHydrated && isAuthenticated && !!user;
@@ -63,10 +49,11 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
   }, []);
 
   useEffect(() => {
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setMobileMenuOpen(false); setAccountMenuOpen(false); } };
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setMobileMenuOpen(false); setAccountMenuOpen(false); menuToggleRef.current?.focus(); } };
+    if (!mobileMenuOpen) return;
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
-  }, []);
+  }, [mobileMenuOpen]);
   const accountMenuItems = [
     { label: "My Account", href: ROUTES.MY_ACCOUNT },
     { label: "My Wishlist", href: ROUTES.WISHLIST },
@@ -81,6 +68,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
         <div className="flex items-center gap-x-4">
           <button
             type="button"
+            ref={menuToggleRef}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
@@ -100,7 +88,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
             aria-haspopup="dialog"
             aria-expanded={isCartOpen}
             aria-controls="cart-drawer"
-            className="relative"
+            className="relative flex h-11 w-11 items-center justify-center"
           >
             <CartIconAnimation variant="mobile" count={cartCount} />
           </button>
@@ -118,7 +106,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <nav id="mobile-main-menu" className="mt-4 pb-4 border-t border-(--color-border) pt-4">
+        <nav id="mobile-main-menu" aria-label="Browse Hawkeri" className="mt-4 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain pb-4 border-t border-(--color-border) pt-4">
           <Link prefetch={false}
             href={ROUTES.CATEGORY}
             className="mb-4 flex items-center justify-center rounded-[10px] bg-(--color-primary) px-4 py-3 text-sm font-semibold text-(--color-bg) transition-colors hover:bg-(--color-primary-dark)"
@@ -155,7 +143,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
               <li key={link.label}>
                 <Link prefetch={false}
                   href={link.href}
-                  className="text-(--color-dark) text-sm font-medium hover:text-(--color-cta) transition-colors"
+                  className="flex min-h-11 items-center text-(--color-dark) text-sm font-medium hover:text-(--color-cta) transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {link.label}
@@ -165,7 +153,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
             <li>
               <button
                 type="button"
-                className="text-(--color-dark) text-sm font-medium flex w-full items-center justify-between gap-x-2 hover:text-(--color-cta) transition-colors"
+                className="min-h-11 text-(--color-dark) text-sm font-medium flex w-full items-center justify-between gap-x-2 hover:text-(--color-cta) transition-colors"
                 onClick={() => setAccountMenuOpen((current) => !current)}
                 aria-expanded={accountMenuOpen}
                 aria-controls="mobile-account-menu"
@@ -185,7 +173,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
                       <Link prefetch={false}
                         key={item.label}
                         href={item.href}
-                        className="block rounded-[10px] px-3 py-2 text-(--color-dark) text-sm font-medium hover:bg-(--color-primary-100) hover:text-(--color-cta) transition-colors"
+                        className="flex min-h-11 items-center rounded-[10px] px-3 py-2 text-(--color-dark) text-sm font-medium hover:bg-(--color-primary-100) hover:text-(--color-cta) transition-colors"
                         onClick={() => {
                           setAccountMenuOpen(false);
                           setMobileMenuOpen(false);
@@ -196,7 +184,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
                     ))}
                     <button
                       type="button"
-                      className="block w-full rounded-[10px] px-3 py-2 text-left text-(--color-dark) text-sm font-medium hover:bg-(--color-primary-100) hover:text-(--color-cta) transition-colors"
+                      className="min-h-11 block w-full rounded-[10px] px-3 py-2 text-left text-(--color-dark) text-sm font-medium hover:bg-(--color-primary-100) hover:text-(--color-cta) transition-colors"
                       onClick={() => {
                         setAccountMenuOpen(false);
                         setMobileMenuOpen(false);
@@ -210,7 +198,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
                   <>
                     <Link prefetch={false}
                       href={ROUTES.LOGIN}
-                      className="block rounded-[10px] px-3 py-2 text-(--color-dark) text-sm font-medium hover:bg-(--color-primary-100) hover:text-(--color-cta) transition-colors"
+                      className="flex min-h-11 items-center rounded-[10px] px-3 py-2 text-(--color-dark) text-sm font-medium hover:bg-(--color-primary-100) hover:text-(--color-cta) transition-colors"
                       onClick={() => {
                         setAccountMenuOpen(false);
                         setMobileMenuOpen(false);
@@ -220,7 +208,7 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
                     </Link>
                     <Link prefetch={false}
                       href={ROUTES.REGISTER}
-                      className="block rounded-[10px] px-3 py-2 text-(--color-dark) text-sm font-medium hover:bg-(--color-primary-100) hover:text-(--color-cta) transition-colors"
+                      className="flex min-h-11 items-center rounded-[10px] px-3 py-2 text-(--color-dark) text-sm font-medium hover:bg-(--color-primary-100) hover:text-(--color-cta) transition-colors"
                       onClick={() => {
                         setAccountMenuOpen(false);
                         setMobileMenuOpen(false);
@@ -235,34 +223,6 @@ export default function MobileHeader({ cartCount, isCartOpen, onCartClick }: Mob
           </ul>
         </nav>
       )}
-
-      <nav
-        aria-label="Quick access"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-(--color-border) bg-(--color-bg)/95 px-2 py-2 shadow-[0_-10px_30px_rgba(17,17,17,0.08)] backdrop-blur xl:hidden"
-      >
-        <ul className="grid grid-cols-5 gap-1">
-          {mobileQuickLinks.slice(0, 5).map((link) => {
-            const isActive =
-              link.href === ROUTES.HOME ? pathname === link.href : pathname.startsWith(link.href);
-
-            return (
-              <li key={link.label}>
-                <Link prefetch={false}
-                  href={link.href}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[14px] px-2 py-2 text-[11px] font-semibold transition-colors ${
-                    isActive
-                      ? "bg-(--color-primary) text-(--color-bg)"
-                      : "text-(--color-dark) hover:bg-(--color-primary-100) hover:text-(--color-primary)"
-                  }`}
-                >
-                  <link.icon className="text-sm" />
-                  <span>{link.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
     </div>
   );
 }

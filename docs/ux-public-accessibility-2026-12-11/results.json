@@ -1,0 +1,128 @@
+[
+  {
+    "path": "/",
+    "width": 390,
+    "homeCampaigns": 4,
+    "status": 200,
+    "overflow": false,
+    "bottomTargets": [
+      {
+        "text": "Home",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Categories",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Cart",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Account",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      }
+    ],
+    "violations": []
+  },
+  {
+    "path": "/",
+    "width": 1440,
+    "homeCampaigns": 4,
+    "status": 200,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/product",
+    "width": 390,
+    "homeCampaigns": 0,
+    "status": 200,
+    "overflow": false,
+    "bottomTargets": [
+      {
+        "text": "Home",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Categories",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Cart",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Account",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      }
+    ],
+    "violations": []
+  },
+  {
+    "path": "/product",
+    "width": 1440,
+    "homeCampaigns": 0,
+    "status": 200,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/checkout",
+    "width": 390,
+    "homeCampaigns": 0,
+    "status": 200,
+    "overflow": false,
+    "bottomTargets": [
+      {
+        "text": "Home",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Categories",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Cart",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      },
+      {
+        "text": "Account",
+        "width": 97.5,
+        "height": 64,
+        "unobscured": true
+      }
+    ],
+    "violations": []
+  },
+  {
+    "path": "/checkout",
+    "width": 1440,
+    "homeCampaigns": 0,
+    "status": 200,
+    "overflow": false,
+    "violations": []
+  }
+]

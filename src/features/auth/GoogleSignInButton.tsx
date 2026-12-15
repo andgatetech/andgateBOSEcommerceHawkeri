@@ -28,6 +28,7 @@ type GoogleSignInButtonProps = {
   onAuthenticated: (authData: AuthData) => void;
   onAccountNotFound?: () => void;
   onError: (message: string) => void;
+  onAvailabilityChange?: (available: boolean) => void;
 };
 
 declare global {
@@ -122,6 +123,7 @@ export default function GoogleSignInButton({
   onAuthenticated,
   onAccountNotFound,
   onError,
+  onAvailabilityChange,
 }: GoogleSignInButtonProps) {
   const buttonRef = useRef<HTMLDivElement | null>(null);
   const handleGoogleResponseRef = useRef<GoogleCredentialCallback | null>(null);
@@ -132,6 +134,7 @@ export default function GoogleSignInButton({
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const isConfigured = Boolean(clientId);
   const isUnavailable = isLoading || !isConfigured;
+  useEffect(() => { onAvailabilityChange?.(scriptReady && !isUnavailable && !disabled); }, [scriptReady, isUnavailable, disabled, onAvailabilityChange]);
 
   const handleGoogleResponse = useCallback(
     async (response: GoogleCredentialResponse) => {
@@ -259,6 +262,7 @@ export default function GoogleSignInButton({
       <Script
         src="https://accounts.google.com/gsi/client"
         strategy="afterInteractive"
+        onError={() => onError("Google sign-in could not load. You can still sign in with your email and password.")}
         onLoad={() => setScriptReady(true)}
         onReady={() => setScriptReady(true)}
       />

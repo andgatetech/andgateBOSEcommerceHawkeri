@@ -1,5 +1,6 @@
 "use client";
 
+import { MerchantLocaleProvider } from "./merchantLocale";
 import { Provider } from "react-redux";
 import { Toaster } from "react-hot-toast";
 import { store } from "./store";
@@ -8,12 +9,15 @@ import GuestCartHydrator from "@/features/cart/GuestCartHydrator";
 import GuestCartMerger from "@/features/cart/GuestCartMerger";
 
 export default function ReduxProvider({
-  children,
+  children, initialLocale, merchantSurface,
 }: {
   children: React.ReactNode;
+  initialLocale?: "bn" | "en";
+  merchantSurface?: boolean;
 }) {
   return (
     <Provider store={store}>
+      <MerchantLocaleProvider initialLocale={initialLocale} merchantSurface={merchantSurface}>
       <AuthHydrator />
       <GuestCartHydrator />
       <GuestCartMerger />
@@ -29,6 +33,7 @@ export default function ReduxProvider({
           },
         }}
       />
+    </MerchantLocaleProvider>
     </Provider>
   );
 }

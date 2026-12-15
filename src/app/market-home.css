@@ -1,5 +1,5 @@
 /* Hawkeri marketplace homepage: merchandising hierarchy, scoped to the home route. */
-.market-home{--market-ink:#163546;--market-muted:#677983;--market-line:#e9eef0;background:#fff;color:var(--market-ink)}
+.market-home{--market-ink:#163546;--market-muted:#516572;--market-line:#e9eef0;background:#fff;color:var(--market-ink)}
 .market-home a:focus-visible{outline:3px solid #0d77aa;outline-offset:5px;border-radius:5px}
 .market-entry{padding:24px 0 20px;background:#f7f9fa}
 .market-entry-grid{display:grid;grid-template-columns:210px minmax(0,1fr) 292px;gap:18px;align-items:stretch}
@@ -27,11 +27,11 @@
 .market-campaign-caption>span{font-size:9px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;color:#476256;grid-column:1/-1}
 .market-campaign-caption>strong{font-size:16px;color:#254a3c;font-variant-numeric:tabular-nums}
 .market-campaign-caption>svg{width:16px;color:#527260}
-.market-campaign-index{position:absolute;bottom:13px;left:28px;font-size:8px;letter-spacing:.06em;color:#6a8679}
+.market-campaign-index{position:absolute;bottom:13px;left:28px;font-size:8px;letter-spacing:.06em;color:#466454}
 .market-side-campaigns{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
 .market-mini-campaign{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr .85fr;align-items:center;border-radius:12px;min-height:190px;padding:20px 17px;background:#f6eee4}
 .market-mini-campaign>div:first-child{z-index:1;position:relative}
-.market-mini-campaign .market-kicker{font-size:8px;letter-spacing:.08em;color:#856a4c}
+.market-mini-campaign .market-kicker{font-size:8px;letter-spacing:.08em;color:#705637}
 .market-mini-campaign h2{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.04em;margin-top:8px;color:#4d3929;text-wrap:initial}
 .market-mini-link{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:650;margin-top:17px;color:#674d34}
 .market-mini-link svg{width:13px}
@@ -86,14 +86,14 @@
 .market-collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .market-collection{position:relative;min-width:0;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;border-radius:12px;min-height:235px;overflow:hidden;padding:30px;background:#faf0e8}
 .market-collection>div:first-child{position:relative;z-index:1}
-.market-collection .market-kicker{font-size:9px;color:#966948}
+.market-collection .market-kicker{font-size:9px;color:#795134}
 .market-collection h2{font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.045em;margin:13px 0 10px;max-width:15ch}
 .market-collection p:not(.market-kicker){font-size:12px;color:#796c60;max-width:29ch;line-height:1.8}
 .market-collection span{display:flex;gap:12px;align-items:center;font-size:12px;font-weight:650;margin-top:22px}
 .market-collection-image{position:relative;align-self:stretch;mix-blend-mode:multiply;min-width:0;transition:transform .6s var(--shop-motion)}
 .market-collection:hover .market-collection-image{transform:translateY(-5px)}
 .market-collection-blue{background:#edf4f9}
-.market-collection-blue .market-kicker,.market-collection-blue p:not(.market-kicker){color:#5a778a}
+.market-collection-blue .market-kicker,.market-collection-blue p:not(.market-kicker){color:#486375}
 .market-sellers{margin-top:12px;background:#f7f9fa;padding-block:40px}
 .market-store-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .market-store{display:flex;align-items:center;gap:15px;background:#fff;padding:21px 18px;border-radius:10px;min-width:0}
@@ -120,3 +120,8 @@
 .market-home .shop-product-pricing{margin-top:auto;padding-top:12px}
 .market-store-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 @media(max-width:760px){.market-home .market-product-grid>.shop-product-card:nth-child(n+7){display:none}.market-store-grid{grid-template-columns:1fr}}
+
+/* Keep campaign labels and catalogue controls readable on small screens. */
+.market-campaign-index,.market-mini-campaign .market-kicker,.market-collection .market-kicker{font-size:11px}
+.market-home .shop-product-card button[aria-label^="Save"]{width:44px;height:44px}
+.market-home .shop-product-card .shop-card-buy,.market-button,.market-section-head>a,.market-sell-note a{min-height:44px}

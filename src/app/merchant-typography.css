@@ -1,0 +1,10 @@
+@font-face { font-family: 'Andgate BenSen'; src: url('/fonts/merchant/BenSen-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0964-0965,U+0980-09FF,U+200C-200D,U+25CC; }
+@font-face { font-family: 'Andgate Inter'; src: url('/fonts/merchant/Inter-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-024F,U+2000-206F,U+20A0-20CF; }
+@font-face { font-family: 'Andgate Inter'; src: url('/fonts/merchant/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-024F,U+2000-206F,U+20A0-20CF; }
+@font-face { font-family: 'Andgate Inter'; src: url('/fonts/merchant/Inter-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-024F,U+2000-206F,U+20A0-20CF; }
+@font-face { font-family: 'Andgate Inter'; src: url('/fonts/merchant/Inter-Black.woff2') format('woff2'); font-weight: 900; font-style: normal; font-display: swap; unicode-range: U+0000-024F,U+2000-206F,U+20A0-20CF; }
+.merchant-shell, .merchant-entry { font-family: 'Andgate Inter','Andgate BenSen',sans-serif; line-height: 1.65; }
+.merchant-shell :is(h1,h2,h3), .merchant-entry :is(h1,h2,h3) { letter-spacing: normal; }
+.merchant-shell [lang='bn-BD'], .merchant-shell:lang(bn), .merchant-entry:lang(bn) { line-height: 1.75; }
+.merchant-shell :is(input,select,textarea), .merchant-entry :is(input,select,textarea) { font-size: 1rem; }
+.merchant-shell button, .merchant-entry button { overflow-wrap: anywhere; }

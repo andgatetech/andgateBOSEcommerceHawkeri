@@ -25,6 +25,7 @@ export default function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={placeholder}
         className="h-full w-full bg-transparent text-sm text-(--color-dark) outline-none placeholder:text-(--color-text-muted)"
       />
     </div>

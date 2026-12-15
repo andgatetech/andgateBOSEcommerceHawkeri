@@ -368,7 +368,7 @@ export default function ProductPageContent({
                   value={search}
                   onChange={setSearch}
                   placeholder={initialStore ? "Search store products..." : collectionMeta.searchPlaceholder}
-                  className="min-w-0 flex-1"
+                  className="order-first w-full min-w-0 basis-full sm:order-none sm:w-auto sm:flex-1 sm:basis-auto"
                 />
 
                 <SortSelect options={SORT_OPTIONS} value={sortValue} onChange={setSort} />

@@ -2,11 +2,13 @@ import ReduxProvider from "@/lib/providers";
 import ServiceWorkerRegistration from "@/components/shared/ServiceWorkerRegistration";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { isMerchantRequest } from "@/lib/merchantHost";
+import { headers, cookies } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./shop-refinement.css";
 import "./market-home.css";
+import "./merchant-typography.css";
 
 const shopFont = localFont({ src: "../../public/fonts/plus-jakarta-latin.woff2", display: "swap", weight: "400 800" });
 
@@ -97,7 +99,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  const merchantSurface = isMerchantRequest(requestHeaders);
+  const selectedLocale = (await cookies()).get("hawkeri-language")?.value;
+  const locale = selectedLocale === "bn" || selectedLocale === "en" ? selectedLocale : merchantSurface ? "bn" : "en";
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -137,7 +143,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang={merchantSurface && locale === "bn" ? "bn-BD" : "en-BD"} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: "try{if(location.hostname.toLowerCase()==='merchant.hawkeri.com'){document.documentElement.dataset.hawkeriSurface='merchant'}}catch(_){}" }} />
         <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
@@ -145,7 +151,7 @@ export default async function RootLayout({
         <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(onlineStoreSchema) }} />
       </head>
       <body className={`${shopFont.className} antialiased`}>
-        <ReduxProvider>
+        <ReduxProvider initialLocale={locale} merchantSurface={merchantSurface}>
           {children}
           <ServiceWorkerRegistration />
         </ReduxProvider>

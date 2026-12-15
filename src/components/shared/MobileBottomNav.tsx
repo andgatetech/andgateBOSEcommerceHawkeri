@@ -26,6 +26,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
+      aria-label="Shopping navigation"
       className="xl:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-(--color-border) bg-white safe-area-inset-bottom"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
@@ -37,7 +38,8 @@ export default function MobileBottomNav() {
             <Link prefetch={false}
               key={href}
               href={href}
-              className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
+              aria-current={active ? "page" : undefined}
+              className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-(--color-primary) ${
                 active
                   ? "text-(--color-primary)"
                   : "text-(--color-text-muted) hover:text-(--color-primary)"

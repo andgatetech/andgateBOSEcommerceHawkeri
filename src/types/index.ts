@@ -27,6 +27,7 @@ export interface AuthState {
   expiresAt: string | null;
   isAuthenticated: boolean;
   isHydrated: boolean;
+  hydrationError?: boolean;
 }
 
 export interface LoginRequest {

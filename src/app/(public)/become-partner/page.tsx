@@ -29,7 +29,7 @@ const pageUrl = `${SITE_URL}/become-partner`;
 export const metadata: Metadata = {
   title: "Become a Hawkeri Partner | Sell Online in Bangladesh",
   description:
-    "Apply to become a Hawkeri marketplace partner and grow with AndgatePOS inventory, order, customer, and analytics tools.",
+    "Apply to become a Hawkeri marketplace partner and grow with AndgateBOS inventory, order, customer, and analytics tools.",
   alternates: {
     canonical: "/become-partner",
   },
@@ -42,13 +42,13 @@ export const metadata: Metadata = {
     "multi vendor marketplace bangladesh",
     "online store bangladesh",
     "seller platform bangladesh",
-    "andgatepos",
+    "andgatebos",
     "hawkeri seller",
   ],
   openGraph: {
     title: "Become a Hawkeri Partner",
     description:
-      "Launch your digital store, connect with AndgatePOS, and reach shoppers across Bangladesh through Hawkeri.",
+      "Launch your digital store, connect with AndgateBOS, and reach shoppers across Bangladesh through Hawkeri.",
     url: pageUrl,
     siteName: "Hawkeri",
     type: "website",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Become a Hawkeri Partner",
     description:
-      "Sell across Bangladesh with Hawkeri and manage your business through AndgatePOS.",
+      "Sell across Bangladesh with Hawkeri and manage your business through AndgateBOS.",
   },
 };
 
@@ -73,7 +73,7 @@ const benefits = [
   { title: "Secure order management", icon: FiShield },
   { title: "Mobile-friendly seller ecosystem", icon: FiSmartphone },
   { title: "Analytics and reporting", icon: FiBarChart2 },
-  { title: "AndgatePOS integration", icon: FiPackage },
+  { title: "AndgateBOS integration", icon: FiPackage },
 ];
 
 const partnerTypes = [
@@ -99,12 +99,12 @@ const partnerTypes = [
 
 const steps = [
   "Submit Application",
+  "Verify Email",
   "Business Review",
-  "Demo & Consultation",
-  "Store Setup",
-  "AndgatePOS Integration",
+  "Platform Approval",
+  "First Store Created",
+  "Sign In & Add Products",
   "Launch on Hawkeri",
-  "Start Selling",
 ];
 
 const posBenefits = [
@@ -124,7 +124,7 @@ const posBenefits = [
 
 const comparisonRows = [
   ["Customer reach", "Mostly local walk-in customers", "Online marketplace access across Bangladesh"],
-  ["Inventory", "Manual or separated systems", "Single inventory flow with AndgatePOS"],
+  ["Inventory", "Manual or separated systems", "Single inventory flow with AndgateBOS"],
   ["Orders", "Phone calls, inboxes, and paper notes", "Structured order management and tracking"],
   ["Growth", "Limited visibility outside the local area", "Marketplace exposure, campaigns, and analytics"],
   ["Operations", "Offline and online handled separately", "Unified commerce workflow for store teams"],
@@ -134,7 +134,7 @@ const faqs = [
   {
     question: "How do I become a partner?",
     answer:
-      "Submit the partner application form. The Hawkeri team reviews your business, schedules a consultation, and recommends the right marketplace and AndgatePOS setup.",
+      "Submit your merchant application and verify your email. The platform team reviews it, and approval creates your first draft store. You can then use your business account in Merchant Center and AndgateBOS.",
   },
   {
     question: "How much does it cost?",
@@ -142,9 +142,9 @@ const faqs = [
       "Pricing depends on your business type, required POS setup, marketplace needs, and onboarding scope. The team will explain all costs during consultation.",
   },
   {
-    question: "Do I need AndgatePOS?",
+    question: "Do I need AndgateBOS?",
     answer:
-      "AndgatePOS is recommended because it keeps inventory, orders, products, customers, and reports connected. Some partner cases may start with marketplace onboarding first.",
+      "AndgateBOS is recommended because it keeps inventory, orders, products, customers, and reports connected. Some partner cases may start with marketplace onboarding first.",
   },
   {
     question: "Can I sell without a physical store?",
@@ -169,7 +169,7 @@ const faqs = [
   {
     question: "Can I manage inventory from one place?",
     answer:
-      "Yes. The Hawkeri and AndgatePOS ecosystem is designed so product and stock operations can be managed through a unified business platform.",
+      "Yes. The Hawkeri and AndgateBOS ecosystem is designed so product and stock operations can be managed through a unified business platform.",
   },
 ];
 
@@ -234,7 +234,7 @@ export default function BecomePartnerPage() {
                 Sell Across Bangladesh With Hawkeri
               </h1>
               <p className="mt-5 max-w-[640px] text-[16px] leading-8 text-(--color-neutral-dark) md:text-[18px]">
-                Reach more customers, manage products efficiently through AndgatePOS, and grow your business through Bangladesh&apos;s emerging marketplace ecosystem.
+                Reach more customers, manage products efficiently through AndgateBOS, and grow your business through Bangladesh&apos;s emerging marketplace ecosystem.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a
@@ -274,7 +274,7 @@ export default function BecomePartnerPage() {
                 <div className="mt-5 grid gap-3">
                   {[
                     { label: "Physical Store", icon: FiShoppingBag },
-                    { label: "AndgatePOS", icon: FiCreditCard },
+                    { label: "AndgateBOS", icon: FiCreditCard },
                     { label: "Hawkeri Marketplace", icon: FiGlobe },
                   ].map((item, index) => (
                     <div key={item.label} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 p-4">
@@ -370,9 +370,9 @@ export default function BecomePartnerPage() {
         <Container>
           <div className="grid gap-9 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
-              <span className="text-sm font-extrabold uppercase tracking-[0.2em] text-(--color-primary-200)">Why AndgatePOS</span>
+              <span className="text-sm font-extrabold uppercase tracking-[0.2em] text-(--color-primary-200)">Why AndgateBOS</span>
               <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.04em] md:text-[42px]">
-                Hawkeri and AndgatePOS work together
+                Hawkeri and AndgateBOS work together
               </h2>
               <p className="mt-4 text-[15px] leading-7 text-white/72">
                 Partners can run offline retail operations and marketplace selling through a connected workflow, reducing duplicate entry and improving operational visibility.
@@ -428,12 +428,12 @@ export default function BecomePartnerPage() {
                 Tell us about your business
               </h2>
               <p className="mt-4 text-[15px] leading-7 text-(--color-neutral-dark)">
-                Submit your details and the Hawkeri team will review your business fit, product readiness, AndgatePOS needs, and onboarding path.
+                Submit a merchant application, verify your email, and wait for platform approval. Your first draft store is created on approval; your business account also works in AndgateBOS.
               </p>
               <div id="book-demo" className="mt-6 rounded-[20px] border border-(--color-primary-100) bg-white p-5">
                 <FiMessageCircle className="h-6 w-6 text-(--color-primary)" />
                 <h3 className="mt-3 text-lg font-extrabold text-(--color-primary-900)">Prefer direct contact?</h3>
-                <p className="mt-2 text-sm leading-6 text-(--color-neutral-dark)">Call sales at 01577-303608 or include demo timing in the notes field.</p>
+                <p className="mt-2 text-sm leading-6 text-(--color-neutral-dark)">Call 01577-303608 for help with your application or a demonstration.</p>
               </div>
             </div>
             <PartnerApplicationForm partnerTypes={partnerTypes} />
@@ -446,7 +446,7 @@ export default function BecomePartnerPage() {
           <div className="mb-8 text-center">
             <span className="text-sm font-extrabold uppercase tracking-[0.2em] text-(--color-primary)">Partner benefits comparison</span>
             <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.04em] text-(--color-primary-900) md:text-[42px]">
-              Traditional Selling vs Hawkeri + AndgatePOS
+              Traditional Selling vs Hawkeri + AndgateBOS
             </h2>
           </div>
           <div className="overflow-hidden rounded-[24px] border border-(--color-border) bg-white shadow-[0_18px_50px_rgba(2,58,92,0.08)]">
