@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
@@ -17,11 +17,11 @@ import {
   FiTruck,
 } from "react-icons/fi";
 import orderCompletedAnimation from "../../../public/images/svg/Order completed.json";
-import orderFailAnimation from "../../../public/images/svg/order fail.json";
+import { useMerchantLocale } from "@/lib/merchantLocale";
 import { ROUTE_BUILDERS, ROUTES } from "@/config/routes";
 import { loadCheckoutSuccess } from "@/lib/checkoutSuccessStorage";
 import { useAppSelector } from "@/lib/hooks";
-import { trackMetaPixel } from "@/lib/metaPixel";
+import { claimPixelEvent, trackMetaPixel } from "@/lib/metaPixel";
 import type { OrderMutationResult } from "@/types";
 import {
   formatOrderCurrency,
@@ -34,6 +34,8 @@ interface OrderSuccessViewProps {
 }
 
 export default function OrderSuccessView({ orderNumber }: OrderSuccessViewProps) {
+  const { t, locale } = useMerchantLocale();
+  const heading = useRef<HTMLHeadingElement>(null);
   const { isAuthenticated } = useAppSelector((s) => s.auth);
   const [checkoutResult, setCheckoutResult] = useState<OrderMutationResult | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -42,6 +44,8 @@ export default function OrderSuccessView({ orderNumber }: OrderSuccessViewProps)
     setCheckoutResult(loadCheckoutSuccess(orderNumber));
     setIsHydrated(true);
   }, [orderNumber]);
+
+  useEffect(() => { if (isHydrated) heading.current?.focus(); }, [isHydrated]);
 
   const orderDetailHref = (num: string) =>
     isAuthenticated
@@ -62,7 +66,7 @@ export default function OrderSuccessView({ orderNumber }: OrderSuccessViewProps)
 
     for (const storeOrder of storeOrders) {
       const dedupeKey = `meta-purchase:${order.order_number}:${storeOrder.id}`;
-      if (window.localStorage.getItem(dedupeKey)) {
+      if (!claimPixelEvent("localStorage", dedupeKey)) {
         continue;
       }
 
@@ -78,7 +82,6 @@ export default function OrderSuccessView({ orderNumber }: OrderSuccessViewProps)
         content_name: storeOrder.store?.store_name,
       });
 
-      window.localStorage.setItem(dedupeKey, "1");
     }
   }, [order, storeOrders]);
 
@@ -111,22 +114,15 @@ export default function OrderSuccessView({ orderNumber }: OrderSuccessViewProps)
     return (
       <section className="bg-[#f6f8fb] px-4 pb-8 pt-10 md:px-8 md:pb-10 lg:px-12 lg:pb-14 lg:pt-12">
         <div className="mx-auto max-w-[900px] rounded-[32px] border border-(--color-border) bg-(--color-bg) p-8 text-center shadow-[0_18px_40px_rgba(17,17,17,0.04)]">
-          <Lottie
-            animationData={orderFailAnimation}
-            autoplay
-            loop={false}
-            className="mx-auto h-40 w-40"
-            rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
-          />
-          <h1 className="mt-6 text-[34px] font-semibold tracking-[-0.04em] text-(--color-dark)">
-            Order confirmation snapshot is unavailable
+          <h1 ref={heading} tabIndex={-1} lang={locale} className="mt-6 text-[34px] font-semibold text-(--color-dark)">
+            {t("Order reference", "অর্ডার নম্বর")}
           </h1>
           <p className="mx-auto mt-4 max-w-[560px] text-sm leading-7 text-(--color-text-muted)">
-            The order may still exist. Use the order number below from your current browser session, or open your protected order details after logging in.
+            {t("Use this number to track your order or open your account for details.", "এই নম্বর দিয়ে অর্ডার ট্র্যাক করুন অথবা বিস্তারিত জানতে আপনার অ্যাকাউন্টে যান।")}
           </p>
           <div className="mx-auto mt-5 max-w-max rounded-[20px] border border-[rgba(20,33,43,0.08)] bg-[#fbfcfd] px-5 py-4">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--color-text-muted)">
-              Order Number
+              {t("Order number", "অর্ডার নম্বর")}
             </p>
             <p className="mt-2 text-[18px] font-semibold text-(--color-dark)">{orderNumber}</p>
           </div>
@@ -172,17 +168,17 @@ export default function OrderSuccessView({ orderNumber }: OrderSuccessViewProps)
                 />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#146c5a]">
-                    Order Confirmed
+                    {t("Order confirmed", "অর্ডার নিশ্চিত হয়েছে")}
                   </p>
-                  <h1 className="mt-1 text-[28px] font-semibold tracking-[-0.04em] text-[#15202b] md:text-[34px]">
-                    {checkoutResult?.message || "Order placed successfully."}
+                  <h1 ref={heading} tabIndex={-1} lang={locale} className="mt-1 text-[28px] font-semibold tracking-[-0.04em] text-[#15202b] md:text-[34px]">
+                    {t("Order placed successfully", "অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে")}
                   </h1>
                 </div>
               </div>
 
               <div className="rounded-[20px] border border-[rgba(20,33,43,0.08)] bg-[#fbfcfd] px-5 py-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--color-text-muted)">
-                  Order Number
+                  {t("Order number", "অর্ডার নম্বর")}
                 </p>
                 <p className="mt-2 text-[18px] font-semibold text-(--color-dark)">
                   {order.order_number}
@@ -341,7 +337,7 @@ export default function OrderSuccessView({ orderNumber }: OrderSuccessViewProps)
                   </div>
                 </div>
 
-                <div className="rounded-[24px] border border-[rgba(20,33,43,0.08)] bg-white p-5">
+                {order.shipping_address && (<div className="rounded-[24px] border border-[rgba(20,33,43,0.08)] bg-white p-5">
                   <div className="flex items-start gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#eef5ff] text-[#2563eb]">
                       <FiMapPin className="text-[18px]" />
@@ -367,7 +363,7 @@ export default function OrderSuccessView({ orderNumber }: OrderSuccessViewProps)
                       </p>
                     </div>
                   </div>
-                </div>
+                </div>)}
 
                 <div className="rounded-[24px] border border-[rgba(20,33,43,0.08)] bg-white p-5">
                   <div className="flex items-start gap-3">

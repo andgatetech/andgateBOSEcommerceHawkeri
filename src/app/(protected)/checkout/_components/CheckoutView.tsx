@@ -6,12 +6,7 @@ import { useRouter } from "next/navigation";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useEffect, useMemo, useState, useRef } from "react";
 import toast from "react-hot-toast";
-import dynamic from "next/dynamic";
 
-const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
-import orderCompletedAnimation from "../../../../../public/images/svg/Order completed.json";
-import orderFailAnimation from "../../../../../public/images/svg/order fail.json";
-import orderLoadingAnimation from "../../../../../public/images/svg/order loading.json";
 import {
   FiChevronRight,
   FiHome,
@@ -41,9 +36,10 @@ import { getStockQuantityMap, getStockIssues } from "@/lib/stockCheck";
 import { isTokenExpired } from "@/features/auth/authStorage";
 import { useCreateOrderMutation, useGetCheckoutQuoteQuery } from "@/features/orders/ordersApi";
 import { getBackendMessage } from "@/lib/apiMessage";
-import { saveCheckoutSuccess } from "@/lib/checkoutSuccessStorage";
+import { recoverCheckout, prepareCheckout, clearPendingCheckout, saveCheckoutSuccess } from "@/lib/checkoutSuccessStorage";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
-import { trackMetaPixel } from "@/lib/metaPixel";
+import { claimPixelEvent, trackMetaPixel } from "@/lib/metaPixel";
+import { useMerchantLocale } from "@/lib/merchantLocale";
 import type { CartItemData, CreateOrderRequest } from "@/types";
 
 type PaymentOption = {
@@ -129,77 +125,31 @@ function getOrderErrorMessage(error: unknown) {
   return getBackendMessage(error, "Order could not be placed.");
 }
 
-function OrderSubmitOverlay({
-  status,
-  message,
-  isAccountConflict,
-  loginHref,
-  onClose,
-}: {
-  status: Exclude<OrderSubmitStatus, "idle">;
+function OrderRecoveryDialog({ message, accountConflict, onClose }: {
   message?: string;
-  isAccountConflict?: boolean;
-  loginHref?: string;
-  onClose?: () => void;
+  accountConflict: boolean;
+  onClose: () => void;
 }) {
-  const isLoading = status === "loading";
-  const isSuccess = status === "success";
-  const animationData = isLoading
-    ? orderLoadingAnimation
-    : isSuccess
-      ? orderCompletedAnimation
-      : orderFailAnimation;
-
+  const { t, locale } = useMerchantLocale();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
   return (
-      <div className="fixed inset-0 z-100 flex items-center justify-center bg-[rgba(255,255,255,0.78)] px-4 backdrop-blur-[2px]">
-      <div className="flex w-full max-w-[360px] flex-col items-center gap-3 rounded-[22px] border border-(--color-border) bg-white px-6 py-7 text-center shadow-[0_24px_70px_rgba(19,45,69,0.18)] sm:px-8">
-        <Lottie
-          animationData={animationData}
-          autoplay
-          loop={isLoading}
-          className="h-40 w-40"
-          rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
-        />
-        <div>
-          <p className="text-base font-semibold text-(--color-dark)">
-            {isLoading ? "Creating your order" : isSuccess ? "Order placed successfully" : "Order failed"}
-          </p>
-          <p className="mt-1 text-sm text-(--color-text-muted)">
-            {message ??
-              (isLoading
-                ? "Please wait and do not click anywhere."
-                : isSuccess
-                  ? "Opening your order confirmation."
-                  : "Please try again.")}
-          </p>
-        </div>
-        {!isLoading && !isSuccess ? (
-          <div className="mt-2 flex w-full flex-col gap-2">
-            {isAccountConflict && loginHref ? (
-              <Link
-                href={loginHref}
-                className="inline-flex min-h-[42px] w-full items-center justify-center rounded-full bg-(--color-primary) px-6 text-sm font-semibold text-white transition hover:bg-(--color-primary-dark)"
-              >
-                Sign in to your account
-              </Link>
-            ) : null}
-            {onClose ? (
-              <button
-                type="button"
-                onClick={onClose}
-                className={`inline-flex min-h-[42px] w-full items-center justify-center rounded-full px-6 text-sm font-semibold transition ${
-                  isAccountConflict
-                    ? "border border-(--color-border) bg-white text-(--color-dark) hover:border-(--color-primary) hover:text-(--color-primary)"
-                    : "bg-(--color-primary) text-white hover:bg-(--color-primary-dark)"
-                }`}
-              >
-                {isAccountConflict ? "Use different phone / email" : "Try again"}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-    </div>
+    <dialog ref={dialog} lang={locale} aria-labelledby="checkout-recovery-title"
+      aria-describedby="checkout-recovery-message" onCancel={(event) => { event.preventDefault(); onClose(); }}
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[min(24rem,90vw)] overflow-auto rounded-2xl bg-white p-5 shadow-xl backdrop:bg-black/40">
+      <h2 id="checkout-recovery-title" className="text-lg font-semibold">{t("Order needs attention", "অর্ডারটি যাচাই করুন")}</h2>
+      <p id="checkout-recovery-message" className="my-4 break-words text-sm">{message}</p>
+      {accountConflict && <Link className="block py-3 underline" href={`${ROUTES.LOGIN}?callbackUrl=${encodeURIComponent(ROUTES.CHECKOUT)}`}>
+        {t("Sign in to your account", "আপনার অ্যাকাউন্টে প্রবেশ করুন")}
+      </Link>}
+      <button type="button" onClick={onClose} className="min-h-11 rounded-full bg-(--color-primary) px-5 text-white">
+        {accountConflict ? t("Edit phone or email", "ফোন বা ইমেইল বদলান") : t("Return to checkout", "চেকআউটে ফিরুন")}
+      </button>
+    </dialog>
   );
 }
 
@@ -398,8 +348,13 @@ function CheckoutGate({ onGuest }: { onGuest: () => void }) {
 export default function CheckoutView() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { isAuthenticated, expiresAt } = useAppSelector((state) => state.auth);
+  const { t, locale } = useMerchantLocale();
+  const submitButton = useRef<HTMLButtonElement>(null);
+  const { isAuthenticated, expiresAt, user } = useAppSelector((state) => state.auth);
   const hasActiveSession = isAuthenticated && !isTokenExpired(expiresAt);
+  const checkoutAccount = hasActiveSession ? String(user?.id) : "guest";
+  const [recoveryRequest, setRecoveryRequest] = useState<CreateOrderRequest | null>(null);
+  useEffect(() => { setRecoveryRequest(recoverCheckout(checkoutAccount)); }, [checkoutAccount]);
   const guestCart = useAppSelector((state) => state.guestCart);
   const { data: cartData, isLoading: isServerCartLoading } = useGetCartQuery(undefined, {
     skip: !hasActiveSession,
@@ -542,7 +497,7 @@ export default function CheckoutView() {
         group.subtotal.toFixed(2),
       ].join(":");
 
-      if (window.sessionStorage.getItem(dedupeKey)) {
+      if (!claimPixelEvent("sessionStorage", dedupeKey)) {
         continue;
       }
 
@@ -555,7 +510,6 @@ export default function CheckoutView() {
         store_slug: group.storeSlug,
         content_name: group.storeName,
       });
-      window.sessionStorage.setItem(dedupeKey, "1");
     }
   }, [checkoutMode, checkoutStoreGroups, isLoading]);
 
@@ -570,21 +524,15 @@ export default function CheckoutView() {
     }
   }, [defaultAddress]);
 
-  useEffect(() => {
-    if (orderSubmitStatus === "idle") {
+  async function handlePlaceOrder() {
+    if (submitLock.current) return;
+    if (recoveryRequest) {
+      submitLock.current = true;
+      setOrderSubmitStatus("loading");
+      await submitCheckout(recoveryRequest);
       return;
     }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [orderSubmitStatus]);
-
-  async function handlePlaceOrder() {
-    if (submitLock.current || items.length === 0 || isSubmitting || isCheckingStockBeforeSubmit) {
+    if (items.length === 0 || isSubmitting || isCheckingStockBeforeSubmit) {
       return;
     }
 
@@ -608,10 +556,9 @@ export default function CheckoutView() {
       setOrderSubmitStatus("loading");
       latestStockData = await triggerStockCheck({ stock_ids: stockIds }).unwrap();
     } catch {
-      const message = "Could not verify stock. Please try again.";
+      const message = t("Could not verify stock. Please try again.", "স্টক যাচাই করা যায়নি। আবার চেষ্টা করুন।");
       setOrderSubmitStatus("failure");
       setOrderSubmitMessage(message);
-      toast.error(message);
       submitLock.current = false;
       return;
     }
@@ -621,67 +568,61 @@ export default function CheckoutView() {
     if (latestStockIssues.length > 0) {
       const outOfStockIssue = latestStockIssues.find((issue) => issue.availableQuantity <= 0);
       const message = outOfStockIssue
-        ? `${outOfStockIssue.item.stock.product_name} is out of stock.`
-        : "Some items do not have enough stock. Please update your cart.";
+        ? t(`${outOfStockIssue.item.stock.product_name} is out of stock.`, `${outOfStockIssue.item.stock.product_name} স্টকে নেই।`)
+        : t("Some items do not have enough stock. Please update your cart.", "কিছু পণ্যের স্টক অপর্যাপ্ত। কার্ট হালনাগাদ করুন।");
       setOrderSubmitStatus("failure");
       setOrderSubmitMessage(message);
-      toast.error(message);
       submitLock.current = false;
       return;
     }
 
-    let payload: CreateOrderRequest = {
-      ...quoteBody,
-      quote_id: quote.quote_id,
-      notes: addressValue.note.trim() || undefined,
-      idempotency_key: crypto.randomUUID(),
-    };
-    // Reuse the exact request after an ambiguous response, including across reloads.
-    const intent = JSON.stringify({ ...quoteBody, notes: payload.notes });
-    try {
-      const previous = JSON.parse(sessionStorage.getItem("hawkeri_pending_checkout") ?? "null");
-      if (previous?.intent === intent && previous?.payload?.idempotency_key) payload = previous.payload;
-      sessionStorage.setItem("hawkeri_pending_checkout", JSON.stringify({ intent, payload }));
-    } catch { /* Storage may be unavailable; the in-flight click lock still applies. */ }
+    const notes = addressValue.note.trim() || undefined;
+    const intent = JSON.stringify({ ...quoteBody, notes });
+    const payload = prepareCheckout(checkoutAccount, intent, {
+      ...quoteBody, quote_id: quote.quote_id, notes, idempotency_key: crypto.randomUUID(),
+    });
 
+    setRecoveryRequest(payload);
+    await submitCheckout(payload);
+  }
+
+  async function submitCheckout(payload: CreateOrderRequest) {
+    let result;
     try {
-      const result = await createOrder(payload).unwrap();
-      if (!result.success || !result.data) {
+      result = await createOrder(payload).unwrap();
+      if (result.success !== true || !result.data?.order_number?.trim()) {
         setOrderSubmitStatus("failure");
-        setOrderSubmitMessage(result.message);
-        toast.error(result.message);
+        setOrderSubmitMessage(t("No order number was confirmed. Retry this checkout to check the same order.", "অর্ডার নম্বর নিশ্চিত হয়নি। একই অর্ডার যাচাই করতে আবার চেষ্টা করুন।"));
+        submitLock.current = false;
         return;
       }
-
-      const order = result.data;
-      sessionStorage.removeItem("hawkeri_pending_checkout");
-      saveCheckoutSuccess(result);
-      if (!hasActiveSession) {
-        dispatch(clearGuestCart());
-      }
-      setOrderSubmitStatus("success");
-      setOrderSubmitMessage(result.message);
-      window.setTimeout(() => {
-        router.push(ROUTE_BUILDERS.orderSuccess(encodeURIComponent(order.order_number)));
-      }, 900);
     } catch (error) {
-      if (error && typeof error === "object" && "status" in error && typeof error.status === "number" && error.status >= 400 && error.status < 500) {
-        sessionStorage.removeItem("hawkeri_pending_checkout");
-        void retryQuote();
-      }
       const message = getOrderErrorMessage(error);
+      if (error && typeof error === "object" && "status" in error && typeof error.status === "number" && ([400, 422].includes(error.status) || (error.status === 409 && message.includes("quote expired or changed")))) {
+        clearPendingCheckout();
+        setRecoveryRequest(null);
+        if (quote) void retryQuote();
+      }
       const conflict = message.toLowerCase().includes("account already exists");
       setIsAccountConflict(conflict);
       setOrderSubmitStatus("failure");
       setOrderSubmitMessage(
         conflict
-          ? "An account with this phone number or email already exists. Please sign in to place your order."
-          : message
+          ? t("An account with this phone number or email already exists. Please sign in to place your order.", "এই ফোন বা ইমেইলে একটি অ্যাকাউন্ট আছে। অর্ডার করতে সাইন ইন করুন।")
+          : t(message, `অর্ডার নিশ্চিত হয়নি। ${message}`)
       );
-      toast.error(conflict ? "Please sign in to continue." : message);
-    } finally {
       submitLock.current = false;
+      return;
     }
+
+    const orderNumber = result.data.order_number;
+    setOrderSubmitStatus("success");
+    setOrderSubmitMessage(t(`Order confirmed. Order number ${orderNumber}.`, `অর্ডার নিশ্চিত হয়েছে। অর্ডার নম্বর ${orderNumber}।`));
+    saveCheckoutSuccess(result);
+    clearPendingCheckout();
+    const sameCart = JSON.stringify(payload.items) === JSON.stringify(quoteBody.items);
+    if (!hasActiveSession && sameCart) dispatch(clearGuestCart());
+    router.replace(ROUTE_BUILDERS.orderSuccess(encodeURIComponent(orderNumber)));
   }
 
   if (checkoutMode === "gate") {
@@ -690,20 +631,12 @@ export default function CheckoutView() {
 
   return (
     <section className="relative bg-(--color-bg)">
-      {orderSubmitStatus !== "idle" ? (
-        <OrderSubmitOverlay
-          status={orderSubmitStatus}
-          message={orderSubmitMessage}
-          isAccountConflict={isAccountConflict}
-          loginHref={`${ROUTES.LOGIN}?callbackUrl=${encodeURIComponent(ROUTES.CHECKOUT)}`}
-          onClose={() => {
-            setOrderSubmitStatus("idle");
-            setOrderSubmitMessage(undefined);
-            setIsAccountConflict(false);
-          }}
-        />
-      ) : null}
-
+      {orderSubmitStatus === "failure" && <OrderRecoveryDialog
+        message={orderSubmitMessage} accountConflict={isAccountConflict}
+        onClose={() => {
+          setOrderSubmitStatus("idle");
+          requestAnimationFrame(() => submitButton.current?.focus());
+        }} />}
       <div className="mx-auto px-4 py-6 md:px-5 lg:px-7 xl:px-8 xl:py-8">
         {/* Breadcrumb */}
         <div className="mb-7 flex flex-wrap items-center gap-3 text-sm text-(--color-text-muted)">
@@ -1051,23 +984,27 @@ export default function CheckoutView() {
             </div>
 
             <div className="mt-7 space-y-3">
+              <p role="status" aria-atomic="true" lang={locale} className="break-words text-sm">
+                {orderSubmitStatus === "loading" ? t("Placing your order…", "আপনার অর্ডার পাঠানো হচ্ছে…") : orderSubmitStatus === "success" ? orderSubmitMessage : ""}
+              </p>
               {quoteLoading ? <p role="status" className="text-sm">Verifying prices and delivery…</p> : null}
               {quoteError && canQuote ? <div role="alert" className="text-sm text-red-700"><p>We could not verify your checkout total or delivery address.</p><button type="button" className="mt-2 underline" onClick={() => void retryQuote()}>Retry checkout verification</button></div> : null}
               <button
                 type="button"
+                ref={submitButton}
                 onClick={handlePlaceOrder}
                 disabled={
-                  items.length === 0 ||
+                  orderSubmitStatus === "loading" || orderSubmitStatus === "success" || (!recoveryRequest && (items.length === 0 ||
                   isLoading ||
                   isSubmitting ||
                   isCheckingStockBeforeSubmit ||
-                  hasKnownStockIssues || !quoteReady
+                  hasKnownStockIssues || !quoteReady))
                 }
                 className="flex min-h-[54px] w-full items-center justify-center rounded-full bg-(--color-primary) px-6 text-sm font-semibold text-white transition hover:bg-(--color-primary-dark) disabled:opacity-50 disabled:cursor-not-allowed">
                 <FiShoppingBag className="mr-2" />
                 {isSubmitting || isCheckingStockBeforeSubmit
                   ? "Placing order..."
-                  : "Place order"}
+                  : recoveryRequest ? t("Retry previous order", "আগের অর্ডারটি আবার চেষ্টা করুন") : t("Place order", "অর্ডার করুন")}
               </button>
 
               <Link

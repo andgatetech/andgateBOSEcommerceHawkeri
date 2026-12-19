@@ -95,7 +95,7 @@ export function loadGuestCartItems(): CartItemData[] {
 
 export function saveGuestCartItems(items: CartItemData[]) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(GUEST_CART_STORAGE_KEY, JSON.stringify(items));
+  try { window.localStorage.setItem(GUEST_CART_STORAGE_KEY, JSON.stringify(items)); } catch { /* Keep the current cart usable in memory. */ }
 }
 
 const guestCartSlice = createSlice({

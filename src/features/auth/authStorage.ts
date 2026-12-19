@@ -19,13 +19,9 @@ export function loadStoredAuth(): AuthData | null {
     return null;
   }
 
-  const rawAuth = window.localStorage.getItem(AUTH_STORAGE_KEY);
-
-  if (!rawAuth) {
-    return null;
-  }
-
   try {
+    const rawAuth = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!rawAuth) return null;
     const parsedAuth = JSON.parse(rawAuth) as AuthData;
 
     if (!parsedAuth.token || !parsedAuth.expires_at || !parsedAuth.user) {
@@ -58,5 +54,5 @@ export function clearStoredAuth() {
     return;
   }
 
-  window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  try { window.localStorage.removeItem(AUTH_STORAGE_KEY); } catch { /* Storage may be denied. */ }
 }

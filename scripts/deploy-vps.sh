@@ -25,10 +25,29 @@ git --git-dir="$mirror" fetch origin "$branch"
 if [[ $(git -C "$current" rev-parse HEAD 2>/dev/null || true) == "$sha" ]] && git -C "$current" diff --quiet HEAD; then
   echo "$app already runs $sha"; exit 0
 fi
+# Running PM2 releases and the last rollback target are protected at preflight.
+storage_tool=$(mktemp)
+trap 'rm -f "$storage_tool"' EXIT
+git --git-dir="$mirror" show "$sha:scripts/release-storage.py" > "$storage_tool"
+rollback_pointer=/var/www/hawkeri-previous
+add_running_releases() {
+  local pm2_dirs cwd
+  pm2_dirs=$(pm2 jlist | python3 -c 'import json,sys;print("\n".join(p["pm2_env"]["pm_cwd"] for p in json.load(sys.stdin) if p.get("pid") and p["pm2_env"].get("pm_cwd","").startswith("/var/www/releases/hawkeri-")))')
+  while IFS= read -r cwd; do [[ -z "$cwd" ]] || keepers+=(--keep "$cwd"); done <<< "$pm2_dirs"
+}
+keepers=(--keep "$current")
+if [[ -L "$rollback_pointer" ]]; then keepers+=(--keep "$(realpath -e "$rollback_pointer")"); fi
+add_running_releases
+# Reserve twice the active release size for checkout, npm and intermediate
+# bundles during the build, in addition to the normal 2 GiB free-space floor.
+active_mib=$(du -smx "$current" | cut -f1)
+python3 "$storage_tool" retention "${keepers[@]}" --min-free-mib "$((2048 + 2 * active_mib))" --apply
 stamp=$(date -u +%Y%m%d%H%M%S)
 release="/var/www/releases/$app-${sha:0:12}-$stamp"
 backup="/var/backups/$app-$stamp"
-mkdir -p "$release" "$backup"
+mkdir "$release" "$backup"
+printf 'hawkeri\n' > "$release/.hawkeri-deployment"
+printf 'hawkeri\n' > "$backup/.hawkeri-deployment"
 chmod 700 "$backup"
 git --git-dir="$mirror" archive "$sha" | tar -x -C "$release"
 cp "$current/.env" "$release/.env"
@@ -43,7 +62,8 @@ git -C "$release" update-ref "refs/heads/$branch" "$sha"
 git -C "$release" read-tree "$sha"
 (cd "$release"; npm ci --no-audit --no-fund; npm run build) >"$backup/build.log" 2>&1
 # Keep hashed assets available to browsers with an older document open.
-rsync -a --ignore-existing "$current/.next/static/" "$release/.next/static/"
+python3 "$storage_tool" assets "$current" "$release"
+python3 "$storage_tool" retention --keep "$current" --keep "$release"
 current_port=$(python3 - "$nginx_conf" <<'PY'
 import re,sys
 ports=set(re.findall(r'proxy_pass http://127\.0\.0\.1:(\d+);',open(sys.argv[1]).read()))
@@ -94,4 +114,9 @@ ln -sfn "$release" "$pointer"
 printf '{"commit":"%s","application":"%s"}\n' "$sha" "$app" > "$release/.release.json"
 pm2 save >/dev/null
 trap - ERR
+ln -sfn "$current" "$rollback_pointer"
+# Re-read running directories to preserve any other resident worker.
+keepers=(--keep "$release" --keep "$current")
+add_running_releases
+python3 "$storage_tool" retention "${keepers[@]}" --apply
 echo "Deployed $app commit $sha to $release on port $port. Previous process retained for rollback."

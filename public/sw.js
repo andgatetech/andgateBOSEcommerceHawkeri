@@ -1,10 +1,9 @@
-const CACHE_VERSION = "home-20261203";
+const CACHE_VERSION = "public-20261219";
 const STATIC_CACHE = `hawkeri-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `hawkeri-images-${CACHE_VERSION}`;
 const PAGE_CACHE = `hawkeri-pages-${CACHE_VERSION}`;
 
 const STATIC_EXTENSIONS = /\.(js|css|woff2?|ttf|otf|eot|ico|svg|png|jpg|jpeg|webp|avif)$/i;
-const API_ORIGIN = "https://api.andgatebos.com";
 const OFFLINE_URL = "/offline";
 
 const ALL_CACHES = [STATIC_CACHE, IMAGE_CACHE, PAGE_CACHE];
@@ -12,23 +11,21 @@ const ALL_CACHES = [STATIC_CACHE, IMAGE_CACHE, PAGE_CACHE];
 // ── Install: pre-cache offline page ──────────────────────────────────────────
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(PAGE_CACHE).then((cache) => cache.add(OFFLINE_URL))
+    caches.open(PAGE_CACHE).then((cache) => cache.add(new Request(OFFLINE_URL, {
+      credentials: "omit", redirect: "error", cache: "reload",
+    })))
   );
   self.skipWaiting();
 });
 
 // ── Activate: purge old cache versions ───────────────────────────────────────
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => !ALL_CACHES.includes(key))
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith("hawkeri-") && !ALL_CACHES.includes(key))
+      .map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 // ── Fetch ─────────────────────────────────────────────────────────────────────
@@ -39,13 +36,15 @@ self.addEventListener("fetch", (event) => {
   // Only handle GET
   if (request.method !== "GET") return;
 
-  // API calls — network first, no offline fallback (data must be fresh)
-  if (url.origin === API_ORIGIN) {
-    event.respondWith(networkFirst(request, PAGE_CACHE, 10000));
+  // API responses (including cookie-authenticated requests) use the network.
+  if (request.headers.has("authorization") || url.origin === "https://api.andgatebos.com" ||
+      url.pathname.startsWith("/api/")) {
+    event.respondWith(fetch(request, { cache: "no-store" }).catch(() => new Response(
+      JSON.stringify({ success: false, message: "Offline" }),
+      { status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }
+    )));
     return;
   }
-
-  // Same-origin only from here
   if (url.origin !== self.location.origin) return;
 
   // Next.js static assets (_next/static) — cache first, long TTL
@@ -55,8 +54,8 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Product images / public images — stale-while-revalidate
-  if (STATIC_EXTENSIONS.test(url.pathname)) {
-    event.respondWith(staleWhileRevalidate(request, IMAGE_CACHE));
+  if (/^\/(images|fonts|svg)\//.test(url.pathname) && STATIC_EXTENSIONS.test(url.pathname)) {
+    event.respondWith(staleWhileRevalidate(event, request, IMAGE_CACHE));
     return;
   }
 
@@ -64,7 +63,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(() =>
-        caches.match(OFFLINE_URL).then((res) => res ?? new Response("Offline", { status: 503 }))
+        caches.match(OFFLINE_URL, { cacheName: PAGE_CACHE }).then((res) => res ?? new Response("Offline", { status: 503 }))
       )
     );
     return;
@@ -73,41 +72,32 @@ self.addEventListener("fetch", (event) => {
 
 // ── Strategies ────────────────────────────────────────────────────────────────
 
-async function cacheFirst(request, cacheName) {
-  const cached = await caches.match(request);
-  if (cached) return cached;
+async function fetchPublicAsset(request, cacheName) {
   const response = await fetch(request);
-  if (response.ok) {
-    const cache = await caches.open(cacheName);
-    cache.put(request, response.clone());
+  if (isPublicAsset(response)) {
+    try {
+      const cache = await caches.open(cacheName);
+      await cache.put(request, response.clone());
+    } catch { /* A full cache must still allow the network response through. */ }
   }
   return response;
 }
 
-async function staleWhileRevalidate(request, cacheName) {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
-  const fetchPromise = fetch(request).then((response) => {
-    if (response.ok) cache.put(request, response.clone());
-    return response;
-  });
-  return cached ?? fetchPromise;
+async function cacheFirst(request, cacheName) {
+  const cached = await caches.match(request, { cacheName }).catch(() => undefined);
+  return cached ?? fetchPublicAsset(request, cacheName);
 }
 
-async function networkFirst(request, cacheName, timeoutMs) {
-  const cache = await caches.open(cacheName);
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const response = await fetch(request, { signal: controller.signal });
-    clearTimeout(timer);
-    if (response.ok) cache.put(request, response.clone());
-    return response;
-  } catch {
-    const cached = await cache.match(request);
-    return cached ?? new Response(JSON.stringify({ success: false, message: "Offline" }), {
-      status: 503,
-      headers: { "Content-Type": "application/json" },
-    });
+async function staleWhileRevalidate(event, request, cacheName) {
+  const cached = await caches.match(request, { cacheName }).catch(() => undefined);
+  const refresh = fetchPublicAsset(request, cacheName);
+  if (cached) {
+    event.waitUntil(refresh.catch(() => undefined));
+    return cached;
   }
+  return refresh;
+}
+
+function isPublicAsset(response) {
+  return response.ok && !response.redirected && !/private|no-store/i.test(response.headers.get("Cache-Control") || "");
 }

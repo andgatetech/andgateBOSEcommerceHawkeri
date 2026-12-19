@@ -4,14 +4,19 @@ The production branch is `main`. Commit and push reviewed source before deployin
 The active release is `/var/www/hawkeri-current`. Its Git HEAD and `.release.json`
 record the deployed commit. Never run `git stash` or rebuild a running release.
 
-Production deployment is explicitly dispatched from GitHub Actions after review.
-The legacy workflow targeted obsolete directories/ports; automatic pushes no
-longer execute it. `SSH_PRIVATE_KEY` must authenticate to this VPS as root.
-Alternatively run on the VPS:
+Pushing reviewed source to `main` starts the GitHub Actions deployment. The
+workflow fetches that SHA into the existing VPS mirror and executes its
+deployment script. Manual recovery uses the same commands as the workflow's
+SSH step. Confirm the requested SHA remains the remote branch tip first.
 
-```sh
-bash /var/www/hawkeri-current/scripts/deploy-vps.sh FULL_40_CHARACTER_COMMIT_SHA
-```
+The first rollout recorded a fixed inventory of unmarked directories in
+`/var/lib/hawkeri-release-inventory/baseline.json`. The 42 existing release
+directories occupied 55,053 MiB at preflight. Each captured directory keeps
+only its original byte allowance while its filesystem identity matches.
+Additional bytes there, new unmarked directories and retained managed releases
+and backups count against the 8 GiB budget. Unmarked directories are preserved.
+The inventory command refuses to replace an existing snapshot. Before building,
+the script reserves 2 GiB plus twice the active release's size on the volume.
 
 The script accepts only the remote deployment branch tip, builds a new release
 using `npm ci`, copies the current private `.env`, starts on a free loopback port,

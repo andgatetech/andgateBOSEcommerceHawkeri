@@ -88,3 +88,14 @@ export function trackMetaPixel(
 
   window.fbq("trackSingle", normalizedPixelId, eventName, params);
 }
+
+/** Skip optional tracking when deduplication storage is unavailable. */
+export function claimPixelEvent(storage: "sessionStorage" | "localStorage", key: string) {
+  try {
+    if (window[storage].getItem(key)) return false;
+    window[storage].setItem(key, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
