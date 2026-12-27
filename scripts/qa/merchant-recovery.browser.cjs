@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || process.cwd()+'/../pos
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const capture=async(page,name)=>{if(process.env.QA_ARTIFACT_DIR){fs.mkdirSync(process.env.QA_ARTIFACT_DIR,{recursive:true});await page.screenshot({path:process.env.QA_ARTIFACT_DIR+'/'+name+'.png',fullPage:true})}};
-(async()=>{const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:390,height:844}});await ctx.addCookies([{name:'hawkeri-language',value:'en',url:'http://localhost:3041'}]);let failBrands=true,failCreate=true,failEdit=true,failCategories=true,failAnalytics=true,failApplication=true,failApply=true;
+(async()=>{const browser=await chromium.launch();const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});await ctx.addCookies([{name:'hawkeri-language',value:'en',url:'http://localhost:3041'}]);let failBrands=true,failCreate=true,failEdit=true,failCategories=true,failAnalytics=true,failApplication=true,failApply=true;
 let brands=[{id:1,name:'Existing Brand',image_url:null}],categories=[{id:2,name:'Existing Category'}],application={status:'none'};let creates=0,updates=0,applies=0,drafts=0;
 const page=await ctx.newPage();page.setDefaultNavigationTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.route('http://127.0.0.1:8080/**',async route=>{const url=new URL(route.request().url());const path=url.pathname;const method=route.request().method();const respond=(status,data)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
