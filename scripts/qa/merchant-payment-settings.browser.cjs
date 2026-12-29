@@ -37,8 +37,7 @@ const base = process.env.UX_BASE_URL || "http://127.0.0.1:3041";
     assert.equal("payment_settings" in saved,false);
     await page.goto(base+"/merchant/stores/441/accounting-preview",{waitUntil:"domcontentloaded",timeout:120000});
     await page.getByText(/Orders requiring finance review: 2/).waitFor();
-    assert.deepEqual(await page.locator("dd").allTextContents(), [32.5,12.5,20].map(value=>
-      new Intl.NumberFormat("en-BD",{style:"currency",currency:"BDT",minimumFractionDigits:2,maximumFractionDigits:2}).format(value)));
+    assert.deepEqual(await page.locator("dd").allTextContents(), ["৳32.50", "৳12.50", "৳20.00"]);
     previewFails = true;
     await page.reload({waitUntil:"domcontentloaded"});
     await page.getByRole("alert").filter({hasText:"Could not load this store’s totals."}).waitFor();

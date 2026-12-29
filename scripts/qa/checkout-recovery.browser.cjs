@@ -1,8 +1,8 @@
-// Run against a local Next server built with NEXT_PUBLIC_API_URL=http://127.0.0.1:8080/api/ecommerce.
+// All requests to the chosen API origin are intercepted by Playwright.
 const assert = require("node:assert/strict");
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "../../../pos-frontend/andgateBOSWeb/node_modules/playwright");
 const origin = process.env.UX_BASE_URL || "http://127.0.0.1:3041";
-const api = "http://127.0.0.1:8080";
+const api = new URL(process.env.QA_MOCK_API_ORIGIN || "http://127.0.0.1:8080").origin;
 const address = { id: 11, name: "Fixture Shopper", phone: "01000000000", city: "Dhaka", address_line: "Test lane", is_default: true };
 const item = { id: 45, quantity: 1, subtotal: 30, store: {id: 7, slug: "fixture", store_name:"Fixture"}, stock: {id:45, slug:"fixture", product_name:"Test item", images:[], price:30, available_qty:2} };
 
