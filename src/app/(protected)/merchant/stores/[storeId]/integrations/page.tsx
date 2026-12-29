@@ -36,8 +36,7 @@ export default function MerchantIntegrationsPage() {
   const { data: couriers, isLoading: courierLoading } = useGetMerchantCourierCredentialsQuery(storeId);
   const store = stores?.data.items.find((item) => item.id === storeId);
   const activeCouriers = couriers?.data.items.filter((item) => item.is_active) ?? [];
-  const payments = store?.payment_settings ?? {};
-  const paymentReady = payments.cash_on_delivery === true || payments.digital_payment === true;
+
 
   const cards = [
     {
@@ -66,11 +65,11 @@ export default function MerchantIntegrationsPage() {
     },
     {
       title: "Store payments",
-      description: "Choose the payment methods shown to shoppers at checkout.",
-      state: paymentReady ? "ready" as State : "attention" as State,
-      value: paymentReady ? "At least one payment method enabled" : "Enable a payment method",
+      description: "Customers pay cash when their order arrives.",
+      state: store ? "ready" as State : "attention" as State,
+      value: store ? "Cash on delivery" : "Store details unavailable",
       href: `/merchant/stores/${storeId}/settings`,
-      action: "Open payment settings",
+      action: "View store settings",
     },
     {
       title: "Data exports",
