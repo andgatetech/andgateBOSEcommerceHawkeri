@@ -11,6 +11,9 @@ import {
   useGetPathaoZonesQuery,
 } from "@/features/locations/locationApi";
 
+// Use the ordinary validator so a strict checkout document never probes eval.
+z.config({ jitless: true });
+
 export const addressSchema = z.object({
   fullName: z.string().trim().min(2, "Full name must be at least 2 characters"),
   phone: z

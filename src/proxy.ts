@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { isMerchantHost } from "@/lib/merchantHost";
 import { storeSlugFromHostname } from "@/lib/storeHostname";
@@ -68,7 +69,7 @@ export function proxy(request: NextRequest) {
   if (merchant) headers.set("x-hawkeri-surface", "merchant");
 
   if (request.nextUrl.pathname.toLowerCase() === "/checkout") {
-    const nonce = btoa(crypto.randomUUID());
+    const nonce = randomBytes(16).toString("base64");
     const policy = checkoutPolicy(nonce);
     headers.set("x-nonce", nonce);
     headers.set("content-security-policy", policy);
@@ -80,9 +81,10 @@ export function proxy(request: NextRequest) {
 
   if (request.nextUrl.pathname === "/") {
     const slug = storeSlugFromHostname((forwardedHost || host).split(":")[0]);
-    if (merchant || slug) {
+    const pathname = merchant ? "/merchant" : slug ? `/store/${encodeURIComponent(slug)}` : null;
+    if (pathname) {
       const target = request.nextUrl.clone();
-      target.pathname = merchant ? "/merchant" : `/store/${encodeURIComponent(slug!)}`;
+      target.pathname = pathname;
       const response = NextResponse.rewrite(target, { request: { headers } });
       if (!merchant && slug) response.headers.set("X-Hawkeri-Store", slug);
       return response;
