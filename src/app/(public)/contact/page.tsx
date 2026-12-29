@@ -55,24 +55,10 @@ export default function ContactPage() {
 
           <div className="lg:col-span-5 relative">
             <div className="bg-white p-6 md:p-10 rounded-3xl shadow-2xl shadow-(--color-primary-dark)/10 border border-(--color-primary-200)">
-              <h3 className="text-2xl font-bold text-(--color-primary-dark) mb-6">Send a Message</h3>
-              <form className="space-y-5">
-                <div>
-                  <input type="text" placeholder="Full Name" className="w-full px-4 py-3 rounded-xl border border-(--color-border) outline-none focus:border-(--color-primary) bg-transparent" />
-                </div>
-                <div>
-                  <input type="email" placeholder="Email Address" className="w-full px-4 py-3 rounded-xl border border-(--color-border) outline-none focus:border-(--color-primary) bg-transparent" />
-                </div>
-                <div>
-                  <input type="text" placeholder="Order ID (Optional)" className="w-full px-4 py-3 rounded-xl border border-(--color-border) outline-none focus:border-(--color-primary) bg-transparent" />
-                </div>
-                <div>
-                  <textarea rows={4} className="w-full px-4 py-3 rounded-xl border border-(--color-border) outline-none focus:border-(--color-primary) bg-transparent resize-none" placeholder="How can we help you?"></textarea>
-                </div>
-                <button type="button" className="w-full bg-(--color-cta) hover:bg-(--color-cta-hover) text-white font-bold py-4 px-6 rounded-xl transition-colors shadow-lg">
-                  Send Message
-                </button>
-              </form>
+              <h3 className="text-2xl font-bold text-(--color-primary-dark) mb-3">Contact Hawkeri support</h3>
+              <p className="mb-5 text-(--color-text-muted)">For help with a return or an existing order, include the order number and item name when you contact us.</p>
+              <a href="mailto:support@andgatetech.net" className="block font-semibold underline">support@andgatetech.net</a>
+              <a href="tel:+8801577303608" className="mt-3 block font-semibold underline">01577 303608</a>
             </div>
           </div>
         </div>

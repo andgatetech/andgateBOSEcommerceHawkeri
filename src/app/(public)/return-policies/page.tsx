@@ -55,7 +55,9 @@ export default function ReturnPoliciesPage() {
             <div>
               <h2 className="text-2xl font-bold text-(--color-primary-dark) mt-0 mb-3">Refund Processing</h2>
               <p className="mb-0 text-(--color-text-muted)">
-                Once we receive and inspect your returned item, we will notify you of the approval or rejection of your refund. If approved, we will initiate a refund to your credit card, mobile banking (bKash/Nagad), or original method of payment within 5-7 business days.
+                Paid cash on delivery? Contact the seller with your order number and the item you want to return. If you need help reaching the seller or following up, email Hawkeri support at <a href="mailto:support@andgatetech.net">support@andgatetech.net</a> or call <a href="tel:+8801577303608">01577 303608</a>. Ask how to return the item and how an approved refund will be paid.
+              </p>
+              <p lang="bn" className="mt-3 text-(--color-text-muted)">পণ্য হাতে পেয়ে নগদে দাম দিয়েছেন? অর্ডার নম্বর আর কোন পণ্যটি ফেরত দিতে চান, তা বিক্রেতাকে জানান। বিক্রেতার সঙ্গে যোগাযোগ করতে না পারলে বা আবেদনের খবর জানতে হাওকেরির সহায়তা নম্বরে ফোন করুন। পণ্য কীভাবে ফেরত দেবেন আর আবেদন অনুমোদন হলে কীভাবে টাকা পাবেন, তা জেনে নিন।
               </p>
             </div>
           </div>
