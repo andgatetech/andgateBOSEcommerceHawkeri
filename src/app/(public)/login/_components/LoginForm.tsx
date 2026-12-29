@@ -3,7 +3,8 @@
 import { useMerchantLocale } from "@/lib/merchantLocale";
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { usePostAuthRedirect } from "@/features/auth/usePostAuthRedirect";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { ROUTES } from "@/config/routes";
 import { useLoginMutation } from "@/features/api/authApi";
@@ -44,16 +45,11 @@ export default function LoginForm({ merchantMode = false }: { merchantMode?: boo
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
-  const router = useRouter();
+  const redirectAfterAuth = usePostAuthRedirect(merchantMode ? ROUTES.MERCHANT : ROUTES.HOME);
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
   const { isAuthenticated, isHydrated, expiresAt } = useAppSelector((state) => state.auth);
   const [loginUser, { isLoading }] = useLoginMutation();
-
-  const redirectAfterAuth = () => {
-    const callbackUrl = searchParams.get("callbackUrl");
-    router.replace(callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") && !callbackUrl.includes("\\") ? callbackUrl : (merchantMode ? ROUTES.MERCHANT : ROUTES.HOME));
-  };
 
   useEffect(() => {
     if (!isHydrated) {
@@ -61,10 +57,9 @@ export default function LoginForm({ merchantMode = false }: { merchantMode?: boo
     }
 
     if (isAuthenticated && !isTokenExpired(expiresAt)) {
-      const callbackUrl = searchParams.get("callbackUrl");
-      router.replace(callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") && !callbackUrl.includes("\\") ? callbackUrl : (merchantMode ? ROUTES.MERCHANT : ROUTES.HOME));
+      redirectAfterAuth();
     }
-  }, [expiresAt, isAuthenticated, isHydrated, merchantMode, router, searchParams]);
+  }, [expiresAt, isAuthenticated, isHydrated, redirectAfterAuth]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

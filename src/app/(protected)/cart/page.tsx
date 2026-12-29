@@ -547,12 +547,12 @@ export default function CartPage() {
                     Proceed to checkout
                   </button>
                 ) : (
-                  <Link
+                  <a
                     href={ROUTES.CHECKOUT}
                     className="flex min-h-[54px] items-center justify-center rounded-full bg-(--color-primary) px-6 text-sm font-semibold text-white transition hover:bg-(--color-primary-dark)">
                     <FiShoppingBag className="mr-2" />
                     Proceed to checkout
-                  </Link>
+                  </a>
                 )}
 
                 <Link

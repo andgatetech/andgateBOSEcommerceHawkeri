@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePostAuthRedirect } from "@/features/auth/usePostAuthRedirect";
 import { FiUser, FiMail, FiLock, FiEye, FiEyeOff, FiPhone } from "react-icons/fi";
 import { ROUTES } from "@/config/routes";
 import { useRegisterMutation } from "@/features/api/authApi";
@@ -43,16 +43,10 @@ export default function RegisterForm() {
   const [password, setPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const redirectAfterAuth = usePostAuthRedirect(ROUTES.HOME);
   const dispatch = useAppDispatch();
   const { isAuthenticated, isHydrated, expiresAt } = useAppSelector((state) => state.auth);
   const [registerUser, { isLoading }] = useRegisterMutation();
-
-  const redirectAfterAuth = () => {
-    const callbackUrl = searchParams.get("callbackUrl");
-    router.replace(callbackUrl || ROUTES.HOME);
-  };
 
   useEffect(() => {
     if (!isHydrated) {
@@ -60,10 +54,9 @@ export default function RegisterForm() {
     }
 
     if (isAuthenticated && !isTokenExpired(expiresAt)) {
-      const callbackUrl = searchParams.get("callbackUrl");
-      router.replace(callbackUrl || ROUTES.HOME);
+      redirectAfterAuth();
     }
-  }, [expiresAt, isAuthenticated, isHydrated, router, searchParams]);
+  }, [expiresAt, isAuthenticated, isHydrated, redirectAfterAuth]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -77,9 +77,6 @@ const nextConfig: NextConfig = {
             key: "Cross-Origin-Opener-Policy",
             value: "same-origin-allow-popups",
           },
-          // CSP is set per-request in middleware.ts with a nonce.
-          // A static header here would have no nonce, and the middleware
-          // header takes precedence for page routes anyway.
         ],
       },
     ];

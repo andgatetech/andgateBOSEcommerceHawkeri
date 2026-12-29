@@ -373,14 +373,14 @@ export default function CartDrawer({ isOpen, items, isAuthenticated, onClose }: 
             >
               View Cart
             </Link>
-            <Link
+            <a
               href={ROUTES.CHECKOUT}
               onClick={onClose}
               className="flex min-h-[48px] items-center justify-center rounded-full bg-(--color-primary) px-5 text-[15px] font-semibold text-white transition hover:bg-(--color-primary-dark)"
             >
               <FiShoppingBag className="mr-2 text-[15px]" />
               Proceed to Checkout
-            </Link>
+            </a>
           </div>
         </div>
       </aside>

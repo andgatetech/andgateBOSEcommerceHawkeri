@@ -2,6 +2,7 @@ const PLATFORM_DOMAIN = "hawkeri.com";
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",
+  "merchant",
   "api",
   "admin",
   "mail",
