@@ -61,6 +61,7 @@ function checkoutPolicy(nonce: string) {
 export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.delete("x-hawkeri-surface");
+  headers.delete("x-hawkeri-store-slug");
   headers.delete("x-nonce");
   headers.delete("content-security-policy");
   const forwardedHost = headers.get("x-forwarded-host")?.split(",", 1)[0].trim();
@@ -81,12 +82,10 @@ export function proxy(request: NextRequest) {
 
   if (request.nextUrl.pathname === "/") {
     const slug = storeSlugFromHostname((forwardedHost || host).split(":")[0]);
-    const pathname = merchant ? "/merchant" : slug ? `/store/${encodeURIComponent(slug)}` : null;
-    if (pathname) {
-      const target = request.nextUrl.clone();
-      target.pathname = pathname;
-      const response = NextResponse.rewrite(target, { request: { headers } });
-      if (!merchant && slug) response.headers.set("X-Hawkeri-Store", slug);
+    if (!merchant && slug) {
+      headers.set("x-hawkeri-store-slug", slug);
+      const response = NextResponse.next({ request: { headers } });
+      response.headers.set("X-Hawkeri-Store", slug);
       return response;
     }
   }

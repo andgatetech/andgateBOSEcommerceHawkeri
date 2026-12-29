@@ -16,6 +16,17 @@ const nextConfig: NextConfig = {
       "react-icons/md",
     ],
   },
+  // Keep host routing inside Next. Nginx terminates TLS before the HTTP app port.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", has: [{ type: "header", key: "x-hawkeri-surface", value: "merchant" }], destination: "/merchant" },
+        { source: "/", has: [{ type: "header", key: "x-hawkeri-store-slug", value: "(?<storeSlug>[a-z0-9-]+)" }], destination: "/store/:storeSlug" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {
