@@ -33,7 +33,7 @@ export interface MerchantPagination { current_page: number; last_page: number; t
 export interface MerchantProductDetails { id: number; product_name: string; stock_quantity?: number; images: Array<{ id: number; url: string }> }
 export interface MerchantDomain { id: number; domain: string; status: string; is_primary: boolean; verified_at?: string | null; verification?: { type: "TXT"; host: string; value: string } | null }
 export interface MerchantApplication { status: string; package?: string; applied_at?: string | null; approved_at?: string | null; rejection_reason?: string | null }
-export interface MerchantCustomer { id: number; name?: string | null; email?: string | null; mobile_number?: string | null; orders_count?: number; notes?: string | null; tags?: string[]; status?: string }
+export interface MerchantCustomer { id: string | number; name?: string | null; email?: string | null; mobile_number?: string | null; orders_count?: number; notes?: string | null; tags?: string[]; status?: string }
 
 interface MerchantStoresResponse {
   data: { items: MerchantStore[] };
@@ -171,9 +171,9 @@ export const merchantApi = baseApi.injectEndpoints({
       providesTags: ["Store"],
     }),
     getMerchantCustomers: builder.query<{ data: { items: MerchantCustomer[]; pagination: MerchantPagination } }, { storeId: number; search?: string; page?: number }>({ query: ({ storeId, search, page = 1 }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers`, params: { search, page, per_page: 20 } }), providesTags: ["Store"] }),
-    createMerchantCustomer: builder.mutation<{ data: { id: number } }, { storeId: number; name: string; email?: string; mobile_number?: string; notes?: string; tags?: string[] }>({ query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers`, method: "POST", body }), invalidatesTags: ["Store"] }),
-    getMerchantCustomer: builder.query<{ data: MerchantCustomer & { orders: MerchantOrder[] } }, { storeId: number; customerId: number }>({ query: ({ storeId, customerId }) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers/${customerId}`, providesTags: ["Store"] }),
-    updateMerchantCustomer: builder.mutation<void, { storeId: number; customerId: number; name?: string; email?: string; mobile_number?: string; notes?: string; tags?: string[]; status?: "active" | "blocked" }>({ query: ({ storeId, customerId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers/${customerId}`, method: "PATCH", body }), invalidatesTags: ["Store"] }),
+    createMerchantCustomer: builder.mutation<{ data: Pick<MerchantCustomer, "id"> }, { storeId: number; name: string; email?: string; mobile_number?: string; notes?: string; tags?: string[] }>({ query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers`, method: "POST", body }), invalidatesTags: ["Store"] }),
+    getMerchantCustomer: builder.query<{ data: MerchantCustomer & { orders: MerchantOrder[] } }, { storeId: number; customerId: MerchantCustomer["id"] }>({ query: ({ storeId, customerId }) => `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers/${encodeURIComponent(customerId)}`, providesTags: ["Store"] }),
+    updateMerchantCustomer: builder.mutation<void, { storeId: number; customerId: MerchantCustomer["id"]; name?: string; email?: string; mobile_number?: string; notes?: string; tags?: string[]; status?: "active" | "blocked" }>({ query: ({ storeId, customerId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/customers/${encodeURIComponent(customerId)}`, method: "PATCH", body }), invalidatesTags: ["Store"] }),
     updateMerchantOrderStatus: builder.mutation<{ data: MerchantOrder }, { storeId: number; orderId: number; status: string }>({
       query: ({ storeId, orderId, status }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/orders/${orderId}/status`, method: "PATCH", body: { status } }),
       invalidatesTags: ["Store"],
