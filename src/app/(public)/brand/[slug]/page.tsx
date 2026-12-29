@@ -25,6 +25,7 @@ export async function generateMetadata({
 
   return {
     title: `${brand.name} Products`,
+    alternates: { canonical: `/brand/${brand.slug}` },
     description: `Browse products for the ${brand.name} brand on Hawkeri.`,
   };
 }
