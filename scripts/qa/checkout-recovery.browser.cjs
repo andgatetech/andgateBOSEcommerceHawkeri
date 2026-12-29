@@ -1,7 +1,7 @@
 // Run against a local Next server built with NEXT_PUBLIC_API_URL=http://127.0.0.1:8080/api/ecommerce.
 const assert = require("node:assert/strict");
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "../../../pos-frontend/andgateBOSWeb/node_modules/playwright");
-const origin = "http://127.0.0.1:3041";
+const origin = process.env.UX_BASE_URL || "http://127.0.0.1:3041";
 const api = "http://127.0.0.1:8080";
 const address = { id: 11, name: "Fixture Shopper", phone: "01000000000", city: "Dhaka", address_line: "Test lane", is_default: true };
 const item = { id: 45, quantity: 1, subtotal: 30, store: {id: 7, slug: "fixture", store_name:"Fixture"}, stock: {id:45, slug:"fixture", product_name:"Test item", images:[], price:30, available_qty:2} };
@@ -53,13 +53,25 @@ async function scenario(browser, operation, locale, loseResponse, guest = false)
   try {
     await page.goto(origin + "/checkout", {waitUntil:"domcontentloaded",timeout:120000});
     if (guest) {
-      await page.getByRole("button",{name:/Continue as Guest/}).click();
-      await page.getByLabel("Full Name",{exact:true}).fill("Fixture Shopper");
-      await page.getByLabel("Phone Number",{exact:true}).fill("01700000000");
-      await page.getByLabel("District",{exact:true}).selectOption("1");
-      await page.getByLabel("Zone",{exact:true}).selectOption("2");
-      await page.getByLabel("Area",{exact:true}).selectOption("3");
-      await page.getByLabel("Address Line",{exact:true}).fill("Fixture lane");
+      await page.getByRole("heading", {name: locale === "bn" ? "কীভাবে অর্ডার করবেন?" : "How would you like to checkout?"}).waitFor();
+      const choice = page.getByRole("button",{name:locale === "bn" ? /অ্যাকাউন্ট ছাড়াই অর্ডার/ : /Continue as Guest/});
+      await choice.focus();
+      await page.keyboard.press("Enter");
+      const fullName = page.getByLabel(locale === "bn" ? "পুরো নাম" : "Full Name",{exact:true});
+      await fullName.focus();
+      await page.keyboard.press("Tab");
+      await page.getByText(locale === "bn" ? "নামের ঘরে অন্তত ২টি অক্ষর লিখুন।" : "Full name must be at least 2 characters", {exact:true}).waitFor();
+      await page.getByRole("link", {name: locale === "bn" ? "কার্টে ফিরুন" : "Back to cart", exact:true}).click();
+      await page.waitForURL("**/cart");
+      await page.goBack();
+      await choice.or(fullName).first().waitFor();
+      if (await choice.isVisible()) await choice.click();
+      await page.getByLabel(locale === "bn" ? "পুরো নাম" : "Full Name",{exact:true}).fill("Fixture Shopper");
+      await page.getByLabel(locale === "bn" ? "মোবাইল নম্বর" : "Phone Number",{exact:true}).fill("01700000000");
+      await page.getByLabel(locale === "bn" ? "জেলা" : "District",{exact:true}).selectOption("1");
+      await page.getByLabel(locale === "bn" ? "জোন" : "Zone",{exact:true}).selectOption("2");
+      await page.getByLabel(locale === "bn" ? "এলাকা" : "Area",{exact:true}).selectOption("3");
+      await page.getByLabel(locale === "bn" ? "বিস্তারিত ঠিকানা" : "Address Line",{exact:true}).fill("Fixture lane");
     }
     const submit = page.getByRole("button",{name:locale === "bn" ? "অর্ডার করুন" : "Place order",exact:true});
     await submit.click({trial:true});
@@ -82,11 +94,17 @@ async function scenario(browser, operation, locale, loseResponse, guest = false)
       const retry = page.getByRole("button",{name:retryLabel});
       await page.waitForFunction(name => document.activeElement?.textContent.includes(name),retryLabel);
       await page.reload({waitUntil:"domcontentloaded"});
+      if (guest) {
+        const continueGuest = page.getByRole("button",{name: /অ্যাকাউন্ট ছাড়াই অর্ডার|Continue as Guest/});
+        await continueGuest.or(retry).first().waitFor();
+        if (await continueGuest.isVisible()) await continueGuest.click();
+      }
       await retry.click();
     }
     await page.waitForURL("**/QA-ORDER-123/order-success");
     await page.getByText("QA-ORDER-123",{exact:true}).first().waitFor();
     assert.equal(bodies.length, loseResponse ? 2 : 1);
+    assert.equal(bodies[0].payment_method, "cash_on_delivery");
     assert.equal(new Set(bodies.map(body => JSON.stringify(body))).size,1);
     assert.deepEqual(pageErrors, []);
     console.log("PASS", guest ? "guest" : "account", operation, locale, loseResponse ? "same intent after response loss and reload" : "single create and confirmed receipt");
@@ -105,6 +123,7 @@ async function scenario(browser, operation, locale, loseResponse, guest = false)
     await scenario(browser,"removeItem","bn",false);
     await scenario(browser,"setItem","bn",true);
     await scenario(browser,"setItem","en",false,true);
+    await scenario(browser,"setItem","bn",true,true);
   } finally {
     await browser.close();
   }

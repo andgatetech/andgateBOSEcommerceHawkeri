@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useMerchantLocale } from "@/lib/merchantLocale";
 import { normalizeBdPhone } from "@/lib/bdPhone";
 import { z } from "zod";
 import { FiMapPin } from "react-icons/fi";
@@ -55,13 +56,14 @@ export function getAddressLabelName(label: AddressFormValue["label"]) {
 export default function AddressDetailsForm({
   value,
   onChange,
-  title = "Delivery Address",
-  description = "Select district, then zone, then area for the shipping address.",
+  title,
+  description,
   showHeader = true,
   showNoteField = true,
   className = "",
   onValidityChange,
 }: AddressDetailsFormProps) {
+  const { t } = useMerchantLocale();
   const [touched, setTouched] = useState<Partial<Record<keyof AddressFormValue, boolean>>>({});
   const { data: cities = [], isFetching: loadingCities, isError: citiesError, refetch: retryCities } = useGetPathaoCitiesQuery();
   const { currentData: zones = [], isFetching: loadingZones, isError: zonesError, refetch: retryZones } = useGetPathaoZonesQuery(value.districtId, {
@@ -98,7 +100,14 @@ export default function AddressDetailsForm({
   }
 
   function fieldError(field: keyof AddressFormValue) {
-    return touched[field] ? fieldErrors[field] : undefined;
+    const error = touched[field] && fieldErrors[field];
+    if (!error) return undefined;
+    const messages: Partial<Record<keyof AddressFormValue, string>> = {
+      fullName: "নামের ঘরে অন্তত ২টি অক্ষর লিখুন।", phone: "বাংলাদেশের সঠিক মোবাইল নম্বর লিখুন।",
+      districtId: "জেলা বেছে নিন।", zoneId: "জোন বেছে নিন।", areaId: "এলাকা বেছে নিন।",
+      addressLine: "ঠিকানার ঘরে অন্তত ৫টি অক্ষর লিখুন।",
+    };
+    return t(error, messages[field] ?? error);
   }
 
   useEffect(() => {
@@ -187,37 +196,37 @@ export default function AddressDetailsForm({
             <FiMapPin size={18} />
           </div>
           <div>
-            <h2 className="text-base font-semibold tracking-[-0.02em] text-(--color-dark)">{title}</h2>
-            <p className="text-sm text-(--color-text-muted)">{description}</p>
+            <h2 className="text-base font-semibold tracking-[-0.02em] text-(--color-dark)">{title ?? t("Delivery Address", "ডেলিভারির ঠিকানা")}</h2>
+            <p className="text-sm text-(--color-text-muted)">{description ?? t("Select district, then zone, then area for the shipping address.", "প্রথমে জেলা, তারপর জোন ও এলাকা বেছে নিন।")}</p>
           </div>
         </div>
       ) : null}
 
       {locationError ? <div role="alert" className="m-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm">
-        <p>Delivery {locationError} could not be loaded. Your details have been kept.</p>
-        <button type="button" onClick={retryLocations} className="mt-2 font-semibold underline">Retry delivery locations</button>
+        <p>{t("Delivery locations could not be loaded. Your details have been kept.", "এলাকার তালিকা আনা যায়নি। আপনার দেওয়া তথ্য আছে।")}</p>
+        <button type="button" onClick={retryLocations} className="mt-2 font-semibold underline">{t("Retry delivery locations", "এলাকার তালিকা আবার আনুন")}</button>
       </div> : null}
       <div className="grid gap-4 p-5 md:grid-cols-2">
         <label className="space-y-2 text-sm">
-          <span className="font-medium text-(--color-dark)">Full Name</span>
+          <span className="font-medium text-(--color-dark)">{t("Full Name", "পুরো নাম")}</span>
           <input
             type="text"
-            aria-label="Full Name"
+            aria-label={t("Full Name", "পুরো নাম")}
             aria-invalid={Boolean(fieldError("fullName"))}
             value={value.fullName}
             onChange={(event) => updateField("fullName", event.target.value)}
             onBlur={() => touch("fullName")}
-            placeholder="Enter customer name"
+            placeholder={t("Enter customer name", "যাঁর কাছে পণ্য পাঠাবেন তাঁর নাম")}
             className={`h-13 w-full rounded-[16px] border bg-(--color-bg) px-4 text-(--color-dark) outline-none transition focus:border-(--color-primary) ${fieldError("fullName") ? "border-[#d2435b]" : "border-(--color-border)"}`}
           />
           {fieldError("fullName") && <p className="text-xs text-[#d2435b]">{fieldError("fullName")}</p>}
         </label>
 
         <label className="space-y-2 text-sm">
-          <span className="font-medium text-(--color-dark)">Phone Number</span>
+          <span className="font-medium text-(--color-dark)">{t("Phone Number", "মোবাইল নম্বর")}</span>
           <input
             type="tel"
-            aria-label="Phone Number"
+            aria-label={t("Phone Number", "মোবাইল নম্বর")}
             aria-invalid={Boolean(fieldError("phone"))}
             value={value.phone}
             onChange={(event) => updateField("phone", event.target.value)}
@@ -229,16 +238,16 @@ export default function AddressDetailsForm({
         </label>
 
         <label className="space-y-2 text-sm">
-          <span className="font-medium text-(--color-dark)">District</span>
+          <span className="font-medium text-(--color-dark)">{t("District", "জেলা")}</span>
           <select
-            aria-label="District"
+            aria-label={t("District", "জেলা")}
             value={value.districtId}
             onChange={(event) => handleDistrictChange(event.target.value)}
             onBlur={() => touch("districtId")}
             disabled={loadingCities || citiesError}
             className={`h-13 w-full rounded-[16px] border bg-(--color-bg) px-4 text-(--color-dark) outline-none transition focus:border-(--color-primary) ${fieldError("districtId") ? "border-[#d2435b]" : "border-(--color-border)"}`}
           >
-            <option value="">{loadingCities ? "Loading districts..." : "Select district"}</option>
+            <option value="">{loadingCities ? t("Loading districts...", "জেলার তালিকা আসছে…") : t("Select district", "জেলা বেছে নিন")}</option>
             {cities.map((city) => (
               <option key={city.city_id} value={city.city_id}>
                 {city.city_name}
@@ -249,9 +258,9 @@ export default function AddressDetailsForm({
         </label>
 
         <label className="space-y-2 text-sm">
-          <span className="font-medium text-(--color-dark)">Zone</span>
+          <span className="font-medium text-(--color-dark)">{t("Zone", "জোন")}</span>
           <select
-            aria-label="Zone"
+            aria-label={t("Zone", "জোন")}
             value={value.zoneId}
             onChange={(event) => handleZoneChange(event.target.value)}
             onBlur={() => touch("zoneId")}
@@ -259,7 +268,7 @@ export default function AddressDetailsForm({
             className={`h-13 w-full rounded-[16px] border bg-(--color-bg) px-4 text-(--color-dark) outline-none transition disabled:cursor-not-allowed disabled:bg-[#f8fafc] disabled:text-(--color-text-muted) focus:border-(--color-primary) ${fieldError("zoneId") ? "border-[#d2435b]" : "border-(--color-border)"}`}
           >
             <option value="">
-              {!value.districtId ? "Select district first" : loadingZones ? "Loading zones..." : "Select zone"}
+              {!value.districtId ? t("Select district first", "আগে জেলা বেছে নিন") : loadingZones ? t("Loading zones...", "জোনের তালিকা আসছে…") : t("Select zone", "জোন বেছে নিন")}
             </option>
             {zones.map((zone) => (
               <option key={zone.zone_id} value={zone.zone_id}>
@@ -271,9 +280,9 @@ export default function AddressDetailsForm({
         </label>
 
         <label className="space-y-2 text-sm">
-          <span className="font-medium text-(--color-dark)">Area</span>
+          <span className="font-medium text-(--color-dark)">{t("Area", "এলাকা")}</span>
           <select
-            aria-label="Area"
+            aria-label={t("Area", "এলাকা")}
             value={value.areaId}
             onChange={(event) => {
               const nextAreaId = event.target.value;
@@ -285,11 +294,11 @@ export default function AddressDetailsForm({
             className={`h-13 w-full rounded-[16px] border bg-(--color-bg) px-4 text-(--color-dark) outline-none transition disabled:cursor-not-allowed disabled:bg-[#f8fafc] disabled:text-(--color-text-muted) focus:border-(--color-primary) ${fieldError("areaId") ? "border-[#d2435b]" : "border-(--color-border)"}`}
           >
             <option value="">
-              {!value.zoneId ? "Select zone first" : loadingAreas ? "Loading areas..." : "Select area"}
+              {!value.zoneId ? t("Select zone first", "আগে জোন বেছে নিন") : loadingAreas ? t("Loading areas...", "এলাকার তালিকা আসছে…") : t("Select area", "এলাকা বেছে নিন")}
             </option>
             {areas.map((area) => (
               <option key={area.area_id} value={area.area_id} disabled={area.home_delivery_available === false}>
-                {area.area_name}{area.home_delivery_available === false ? " — delivery unavailable" : ""}
+                {area.area_name}{area.home_delivery_available === false ? t(" — delivery unavailable", " — এখানে ডেলিভারি নেই") : ""}
               </option>
             ))}
           </select>
@@ -297,15 +306,15 @@ export default function AddressDetailsForm({
         </label>
 
         <label className="space-y-2 text-sm">
-          <span className="font-medium text-(--color-dark)">Address Line</span>
+          <span className="font-medium text-(--color-dark)">{t("Address Line", "বিস্তারিত ঠিকানা")}</span>
           <input
             type="text"
-            aria-label="Address Line"
+            aria-label={t("Address Line", "বিস্তারিত ঠিকানা")}
             aria-invalid={Boolean(fieldError("addressLine"))}
             value={value.addressLine}
             onChange={(event) => updateField("addressLine", event.target.value)}
             onBlur={() => touch("addressLine")}
-            placeholder="House, road, landmark"
+            placeholder={t("House, road, landmark", "বাড়ি, রাস্তা, কাছের পরিচিত জায়গা")}
             className={`h-13 w-full rounded-[16px] border bg-(--color-bg) px-4 text-(--color-dark) outline-none transition focus:border-(--color-primary) ${fieldError("addressLine") ? "border-[#d2435b]" : "border-(--color-border)"}`}
           />
           {fieldError("addressLine") && <p className="text-xs text-[#d2435b]">{fieldError("addressLine")}</p>}
@@ -313,19 +322,19 @@ export default function AddressDetailsForm({
 
         {showNoteField ? (
           <label className="space-y-2 text-sm md:col-span-2">
-            <span className="font-medium text-(--color-dark)">Order Note</span>
+            <span className="font-medium text-(--color-dark)">{t("Order Note", "ডেলিভারির নির্দেশনা")}</span>
             <textarea
               rows={4}
               value={value.note}
               onChange={(event) => updateField("note", event.target.value)}
-              placeholder="Add delivery note or special instruction"
+              placeholder={t("Add delivery note or special instruction", "পৌঁছানোর জন্য বাড়তি নির্দেশনা দিন")}
               className="w-full rounded-[16px] border border-(--color-border) bg-(--color-bg) px-4 py-3 text-(--color-dark) outline-none transition focus:border-(--color-primary)"
             />
           </label>
         ) : null}
 
         <div className="space-y-3 md:col-span-2">
-          <span className="text-sm font-medium text-(--color-dark)">Address Type</span>
+          <span className="text-sm font-medium text-(--color-dark)">{t("Address Type", "ঠিকানার ধরন")}</span>
           <div className="flex flex-wrap items-center gap-6">
             {addressTypeOptions.map((option) => (
               <label key={option.id} className="inline-flex items-center gap-3 text-sm text-(--color-dark)">
@@ -336,7 +345,7 @@ export default function AddressDetailsForm({
                   onChange={() => updateField("label", option.id)}
                   className="h-5 w-5 accent-(--color-primary)"
                 />
-                <span>{option.label}</span>
+                <span>{t(option.label, { home: "বাসা", office: "অফিস", other: "অন্যান্য" }[option.id])}</span>
               </label>
             ))}
           </div>

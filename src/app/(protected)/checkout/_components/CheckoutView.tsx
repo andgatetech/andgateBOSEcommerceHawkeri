@@ -160,6 +160,7 @@ function CheckoutItemRow({
   item: CartItemData;
   checkedStockQuantity?: number;
 }) {
+  const { t } = useMerchantLocale();
   const imageSrc = resolveImageUrl(item.stock.images[0]?.url);
   const variantLabel = item.stock.variant_data
     ? Object.entries(item.stock.variant_data)
@@ -170,10 +171,10 @@ function CheckoutItemRow({
   const isOutOfStock = displayStockQuantity <= 0;
   const hasInsufficientStock = checkedStockQuantity !== undefined && item.quantity > checkedStockQuantity;
   const stockText = isOutOfStock
-    ? "Out of stock"
+    ? t("Out of stock", "স্টকে নেই")
     : hasInsufficientStock
-      ? `${displayStockQuantity} available - reduce quantity`
-      : `${displayStockQuantity} available`;
+      ? t(`${displayStockQuantity} available - reduce quantity`, `মজুত ${displayStockQuantity.toLocaleString("bn-BD")}টি। পরিমাণ কমান।`)
+      : t(`${displayStockQuantity} available`, `মজুত ${displayStockQuantity.toLocaleString("bn-BD")}টি`);
 
   return (
     <article className="grid gap-3 px-4 py-4 sm:gap-4 md:grid-cols-[minmax(0,2fr)_0.6fr_0.5fr_0.6fr] md:items-center md:px-5">
@@ -215,7 +216,7 @@ function CheckoutItemRow({
       {/* Unit price */}
       <div className="flex items-center justify-between gap-3 rounded-[16px] bg-[#f8fafc] px-3 py-2.5 md:block md:rounded-none md:bg-transparent md:px-0 md:py-0">
         <span className="text-xs font-medium uppercase tracking-[0.18em] text-(--color-text-muted) md:hidden">
-          Price
+          {t("Price", "দাম")}
         </span>
         <span className="text-sm font-bold text-(--color-dark)">
           {formatPrice(item.stock.price)}
@@ -225,7 +226,7 @@ function CheckoutItemRow({
       {/* Quantity */}
       <div className="flex items-center justify-between gap-3 rounded-[16px] bg-[#f8fafc] px-3 py-2.5 md:block md:rounded-none md:bg-transparent md:px-0 md:py-0">
         <span className="text-xs font-medium uppercase tracking-[0.18em] text-(--color-text-muted) md:hidden">
-          Qty
+          {t("Qty", "পরিমাণ")}
         </span>
         <span className="inline-flex h-8 w-10 items-center justify-center rounded-full border border-(--color-border) text-sm font-semibold text-(--color-dark)">
           {item.quantity}
@@ -235,7 +236,7 @@ function CheckoutItemRow({
       {/* Subtotal */}
       <div className="flex items-center justify-between gap-3 rounded-[16px] bg-[#f8fafc] px-3 py-2.5 md:block md:rounded-none md:bg-transparent md:px-0 md:py-0">
         <span className="text-xs font-medium uppercase tracking-[0.18em] text-(--color-text-muted) md:hidden">
-          Total
+          {t("Total", "মোট")}
         </span>
         <span className="text-sm font-bold text-(--color-dark)">
           {formatPrice(item.subtotal)}
@@ -248,26 +249,27 @@ function CheckoutItemRow({
 type CheckoutMode = "gate" | "guest" | "auth";
 
 function CheckoutGate({ onGuest }: { onGuest: () => void }) {
+  const { t, locale } = useMerchantLocale();
   return (
-    <section className="relative bg-(--color-bg)">
+    <section lang={locale} className="relative bg-(--color-bg)">
       <div className="mx-auto px-4 py-6 md:px-5 lg:px-7 xl:px-8 xl:py-8">
         <div className="mb-7 flex flex-wrap items-center gap-3 text-sm text-(--color-text-muted)">
           <Link href={ROUTES.HOME} className="inline-flex items-center gap-2 text-(--color-dark) transition hover:text-(--color-primary)">
             <FiHome className="text-[17px]" />
-            <span>Home</span>
+            <span>{t("Home", "হোম")}</span>
           </Link>
           <span>&bull;</span>
-          <Link href={ROUTES.CART} className="transition hover:text-(--color-primary)">Cart</Link>
+          <Link href={ROUTES.CART} className="transition hover:text-(--color-primary)">{t("Cart", "কার্ট")}</Link>
           <span>&bull;</span>
-          <span>Checkout</span>
+          <span>{t("Checkout", "অর্ডার")}</span>
         </div>
 
         <div className="mx-auto max-w-2xl">
           <h1 className="mb-2 text-[28px] font-semibold tracking-[-0.03em] text-(--color-dark) max-sm:text-[22px]">
-            How would you like to checkout?
+            {t("How would you like to checkout?", "কীভাবে অর্ডার করবেন?")}
           </h1>
           <p className="mb-8 text-sm text-(--color-text-muted)">
-            Choose to continue as a guest or sign in for a faster experience.
+            {t("Choose to continue as a guest or sign in for a faster experience.", "অ্যাকাউন্ট ছাড়াই অর্ডার করতে পারেন। আগে থেকে অ্যাকাউন্ট থাকলে লগইন করুন।")}
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -282,14 +284,14 @@ function CheckoutGate({ onGuest }: { onGuest: () => void }) {
               </div>
               <div>
                 <p className="text-[17px] font-bold tracking-[-0.02em] text-(--color-dark)">
-                  Continue as Guest
+                  {t("Continue as Guest", "অ্যাকাউন্ট ছাড়াই অর্ডার")}
                 </p>
                 <p className="mt-1 text-sm leading-6 text-(--color-text-muted)">
-                  No account needed. Just fill in your delivery details and place your order.
+                  {t("No account needed. Just fill in your delivery details and place your order.", "শুধু নাম, মোবাইল নম্বর আর ঠিকানা দিয়ে অর্ডার করুন।")}
                 </p>
               </div>
               <ul className="mt-1 space-y-1.5 text-sm text-(--color-text-muted)">
-                {["Quick, one-page checkout", "Track order with order number", "No password required"].map((item) => (
+                {[t("Quick, one-page checkout", "এক পাতায় অর্ডার"), t("Track order with order number", "অর্ডার নম্বর দিয়ে খোঁজ নিন"), t("No password required", "পাসওয়ার্ড লাগবে না")].map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <FiCheckCircle className="shrink-0 text-[14px] text-(--color-primary)" />
                     {item}
@@ -297,7 +299,7 @@ function CheckoutGate({ onGuest }: { onGuest: () => void }) {
                 ))}
               </ul>
               <span className="mt-auto inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-(--color-primary) px-5 text-sm font-semibold text-white transition group-hover:bg-(--color-primary-dark)">
-                Continue as Guest
+                {t("Continue as Guest", "অ্যাকাউন্ট ছাড়াই অর্ডার")}
                 <FiChevronRight className="ml-1.5" />
               </span>
             </button>
@@ -312,14 +314,14 @@ function CheckoutGate({ onGuest }: { onGuest: () => void }) {
               </div>
               <div>
                 <p className="text-[17px] font-bold tracking-[-0.02em] text-(--color-dark)">
-                  Sign In to Account
+                  {t("Sign In to Account", "অ্যাকাউন্টে লগইন")}
                 </p>
                 <p className="mt-1 text-sm leading-6 text-(--color-text-muted)">
-                  Use your saved addresses and track all your orders from your account.
+                  {t("Use your saved addresses and track all your orders from your account.", "আগের ঠিকানা ব্যবহার করুন ও সব অর্ডারের খবর দেখুন।")}
                 </p>
               </div>
               <ul className="mt-1 space-y-1.5 text-sm text-(--color-text-muted)">
-                {["Use saved delivery addresses", "Full order history", "Faster future checkouts"].map((item) => (
+                {[t("Use saved delivery addresses", "আগের ঠিকানা ব্যবহার করুন"), t("Full order history", "আগের সব অর্ডার দেখুন"), t("Faster future checkouts", "পরের বার দ্রুত অর্ডার করুন")].map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <FiCheckCircle className="shrink-0 text-[14px] text-(--color-primary)" />
                     {item}
@@ -327,16 +329,16 @@ function CheckoutGate({ onGuest }: { onGuest: () => void }) {
                 ))}
               </ul>
               <span className="mt-auto inline-flex min-h-[44px] w-full items-center justify-center rounded-full border-2 border-(--color-primary-900) bg-white px-5 text-sm font-semibold text-(--color-primary-900) transition group-hover:bg-(--color-primary-900) group-hover:text-white">
-                Sign In
+                {t("Sign In", "লগইন করুন")}
                 <FiChevronRight className="ml-1.5" />
               </span>
             </Link>
           </div>
 
           <p className="mt-5 text-center text-sm text-(--color-text-muted)">
-            New here?{" "}
+            {t("New here?", "নতুন ক্রেতা?")}{" "}
             <Link href={ROUTES.REGISTER} className="font-semibold text-(--color-primary) hover:underline">
-              Create a free account
+              {t("Create a free account", "বিনামূল্যে অ্যাকাউন্ট খুলুন")}
             </Link>
           </p>
         </div>
@@ -541,12 +543,12 @@ export default function CheckoutView() {
     setIsAccountConflict(false);
 
     if (!activeShippingAddress && (!addressSchema.safeParse(addressValue).success || !deliveryReady)) {
-      toast.error("Please complete a valid delivery address.");
+      toast.error(t("Please complete a valid delivery address.", "ডেলিভারির ঠিকানা সম্পূর্ণ করুন।"));
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       return;
     }
     if (!quoteReady || !quote) {
-      toast.error("Please wait for a verified checkout total, or retry delivery verification.");
+      toast.error(t("Please wait for a verified checkout total, or retry delivery verification.", "মোট দাম যাচাই হওয়া পর্যন্ত অপেক্ষা করুন বা আবার যাচাই করুন।"));
       return;
     }
     submitLock.current = true;
@@ -630,7 +632,7 @@ export default function CheckoutView() {
   }
 
   return (
-    <section className="relative bg-(--color-bg)">
+    <section lang={locale} className="relative bg-(--color-bg)">
       {orderSubmitStatus === "failure" && <OrderRecoveryDialog
         message={orderSubmitMessage} accountConflict={isAccountConflict}
         onClose={() => {
@@ -644,32 +646,32 @@ export default function CheckoutView() {
             href={ROUTES.HOME}
             className="inline-flex items-center gap-2 text-(--color-dark) transition hover:text-(--color-primary)">
             <FiHome className="text-[17px]" />
-            <span>Home</span>
+            <span>{t("Home", "হোম")}</span>
           </Link>
           <span>&bull;</span>
           <Link
             href={ROUTES.CART}
             className="transition hover:text-(--color-primary)">
-            Cart
+            {t("Cart", "কার্ট")}
           </Link>
           <span>&bull;</span>
-          <span>Checkout</span>
+          <span>{t("Checkout", "অর্ডার")}</span>
         </div>
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-(--color-dark) max-sm:text-[24px]">
-              Checkout{" "}
+              {t("Checkout", "অর্ডার")}{" "}
               <span className="text-(--color-text-muted)">
                 (
                 {isLoading
                   ? "…"
-                  : `${itemCount} item${itemCount === 1 ? "" : "s"}`}
+                  : t(`${itemCount} item${itemCount === 1 ? "" : "s"}`, `${itemCount.toLocaleString("bn-BD")}টি পণ্য`)}
                 )
               </span>
             </h1>
             <p className="mt-1 text-sm text-(--color-text-muted)">
-              Confirm your address and payment details before placing the order.
+              {t("Confirm your address and payment details before placing the order.", "অর্ডার করার আগে ঠিকানা ও টাকার পরিমাণ মিলিয়ে নিন।")}
             </p>
           </div>
         </div>
@@ -681,23 +683,23 @@ export default function CheckoutView() {
               <section className="overflow-hidden rounded-[22px] border border-(--color-border) bg-(--color-bg)">
                 <div className="border-b border-(--color-border) bg-[#f4f6f8] px-5 py-4">
                   <h2 className="text-base font-semibold tracking-[-0.02em] text-(--color-dark)">
-                    Guest Checkout
+                    {t("Guest Checkout", "অ্যাকাউন্ট ছাড়াই অর্ডার")}
                   </h2>
                   <p className="mt-0.5 text-sm text-(--color-text-muted)">
-                    Checking out without an account.{" "}
+                    {t("Checking out without an account.", "আপনি অ্যাকাউন্ট ছাড়াই অর্ডার করছেন।")}{" "}
                     <Link
                       href={`${ROUTES.LOGIN}?callbackUrl=${encodeURIComponent(ROUTES.CHECKOUT)}`}
                       className="font-semibold text-(--color-primary) hover:underline"
                     >
-                      Sign in instead
+                      {t("Sign in instead", "লগইন করুন")}
                     </Link>
                   </p>
                 </div>
                 <div className="px-5 py-5">
                   <label className="block">
                     <span className="mb-1.5 block text-sm font-medium text-(--color-dark)">
-                      Email address{" "}
-                      <span className="text-(--color-text-muted) font-normal">(optional — for order confirmation)</span>
+                      {t("Email address", "ইমেইল")}{" "}
+                      <span className="text-(--color-text-muted) font-normal">{t("(optional — for order confirmation)", "(ইচ্ছা হলে দিন, অর্ডারের খবর পাবেন)")}</span>
                     </span>
                     <div className="relative">
                       <FiMail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] text-(--color-text-muted)" />
@@ -721,17 +723,17 @@ export default function CheckoutView() {
                 <div className="flex flex-col gap-3 border-b border-(--color-border) bg-[#f4f6f8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div>
                     <h2 className="text-base font-semibold tracking-[-0.02em] text-(--color-dark)">
-                      Delivery Address
+                      {t("Delivery Address", "ডেলিভারির ঠিকানা")}
                     </h2>
                     <p className="text-sm text-(--color-text-muted)">
-                      Choose a saved address for this order.
+                      {t("Choose a saved address for this order.", "এই অর্ডারের জন্য আগের একটি ঠিকানা বেছে নিন।")}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowAddressForm(true)}
                     className="inline-flex min-h-[42px] w-full items-center justify-center rounded-full border border-(--color-primary) bg-(--color-primary-100) px-5 text-sm font-semibold text-(--color-primary) transition hover:bg-(--color-primary) hover:text-white sm:w-auto">
-                    Add New Address
+                    {t("Add New Address", "নতুন ঠিকানা দিন")}
                   </button>
                 </div>
 
@@ -767,7 +769,7 @@ export default function CheckoutView() {
                             </span>
                             {address.is_default ? (
                               <span className="rounded-full bg-[#eef6ef] px-2.5 py-0.5 text-xs font-semibold text-[#0d7a74]">
-                                Default
+                                {t("Default", "নিয়মিত ঠিকানা")}
                               </span>
                             ) : null}
                           </span>
@@ -803,7 +805,7 @@ export default function CheckoutView() {
                         );
                       }}
                       className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-(--color-border) bg-(--color-bg) px-5 text-sm font-semibold text-(--color-dark) transition hover:border-(--color-primary) hover:text-(--color-primary)">
-                      Use saved address instead
+                      {t("Use saved address instead", "আগের ঠিকানা ব্যবহার করুন")}
                     </button>
                   </div>
                 ) : null}
@@ -813,22 +815,21 @@ export default function CheckoutView() {
             {/* Cart Items */}
             <section className="overflow-hidden rounded-[22px] border border-(--color-border) bg-(--color-bg)">
               <div className="hidden grid-cols-[minmax(0,2fr)_0.6fr_0.5fr_0.6fr] items-center gap-4 bg-[#f4f6f8] px-5 py-3 text-sm font-semibold text-(--color-dark) md:grid">
-                <span>Product</span>
-                <span>Price</span>
-                <span>Qty</span>
-                <span>Total</span>
+                <span>{t("Product", "পণ্য")}</span>
+                <span>{t("Price", "দাম")}</span>
+                <span>{t("Qty", "পরিমাণ")}</span>
+                <span>{t("Total", "মোট")}</span>
               </div>
 
               {hasKnownStockIssues ? (
                 <div className="border-b border-[#f6ccd4] bg-[#fff7f8] px-5 py-4 text-sm text-(--color-danger)">
                   {stockIssues.some((issue) => issue.availableQuantity <= 0)
-                    ? "One or more checkout items are out of stock."
-                    : "One or more checkout quantities are higher than current stock."}
+                    ? t("One or more checkout items are out of stock.", "কার্টের কিছু পণ্য এখন স্টকে নেই।")
+                    : t("One or more checkout quantities are higher than current stock.", "কার্টে কিছু পণ্যের পরিমাণ স্টকের চেয়ে বেশি।")}
                 </div>
               ) : isStockCheckError ? (
                 <div className="border-b border-[#f7e2a7] bg-[#fff9e8] px-5 py-4 text-sm text-[#8a5c00]">
-                  Stock could not be refreshed automatically. It will be checked
-                  again before placing the order.
+                  {t("Stock will be checked again before placing the order.", "অর্ডারের আগে পণ্যের মজুত আবার যাচাই করা হবে।")}
                 </div>
               ) : null}
 
@@ -836,11 +837,11 @@ export default function CheckoutView() {
                 <CheckoutCartItemsSkeleton />
               ) : items.length === 0 ? (
                 <div className="flex min-h-[160px] flex-col items-center justify-center gap-3 text-(--color-text-muted)">
-                  <p className="text-sm font-medium">Your cart is empty.</p>
+                  <p className="text-sm font-medium">{t("Your cart is empty.", "আপনার কার্টে কোনো পণ্য নেই।")}</p>
                   <Link
                     href={ROUTES.SHOP}
                     className="text-sm font-semibold text-(--color-primary) hover:underline">
-                    Go shopping →
+                    {t("Go shopping →", "কেনাকাটা করুন →")}
                   </Link>
                 </div>
               ) : (
@@ -864,7 +865,7 @@ export default function CheckoutView() {
             <section className="overflow-hidden rounded-[22px] border border-(--color-border) bg-(--color-bg)">
               <div className="border-b border-(--color-border) bg-[#f4f6f8] px-5 py-4">
                 <h2 className="text-base font-semibold tracking-[-0.02em] text-(--color-dark)">
-                  Payment method
+                  {t("Payment method", "টাকা পরিশোধের পদ্ধতি")}
                 </h2>
               </div>
 
@@ -908,7 +909,7 @@ export default function CheckoutView() {
                         }`}>
                         <Image
                           src={option.logo}
-                          alt={option.logoAlt}
+                          alt=""
                           width={40}
                           height={40}
                           className="h-9 w-9 object-contain"
@@ -922,7 +923,7 @@ export default function CheckoutView() {
                             ? "text-(--color-primary)"
                             : "text-(--color-dark)"
                         }`}>
-                        {option.label}
+                        {t(option.label, "পণ্য হাতে পেয়ে টাকা দিন")}
                       </span>
 
                       {/* Chevron */}
@@ -944,39 +945,39 @@ export default function CheckoutView() {
           {/* Order Summary sidebar */}
           <aside className="h-fit rounded-[22px] border border-(--color-border) bg-(--color-bg) p-4.5 max-sm:p-4 xl:sticky xl:top-16">
             <div className="mb-5 rounded-full bg-[#eef6ef] px-4.5 py-3 text-sm font-semibold text-(--color-dark)">
-              <span className="text-(--color-primary)">Delivery Charge:</span>{" "}
+              <span className="text-(--color-primary)">{t("Delivery Charge:", "ডেলিভারি খরচ:")}</span>{" "}
               <span className="text-[#0d7a74]">
-                {quoteReady ? formatPrice(totalShippingFee) : "Complete delivery details"}
+                {quoteReady ? formatPrice(totalShippingFee) : t("Complete delivery details", "ডেলিভারির ঠিকানা দিন")}
               </span>
             </div>
 
             <div className="rounded-[20px] border border-(--color-border) p-4.5 max-sm:p-4">
               <h2 className="text-base font-semibold tracking-[-0.02em] text-(--color-dark)">
-                Order Summary
+                {t("Order Summary", "অর্ডারের হিসাব")}
               </h2>
 
               <div className="mt-6 space-y-4 text-sm">
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-(--color-text-muted)">Sub-Total</span>
+                  <span className="text-(--color-text-muted)">{t("Sub-Total", "পণ্যের দাম")}</span>
                   <span className="font-medium text-(--color-dark)">
                     {formatPrice(subtotal)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-(--color-text-muted)">
-                    Delivery Charge
+                    {t("Delivery Charge", "ডেলিভারি খরচ")}
                   </span>
                   <span className="font-medium text-(--color-dark)">
-                    {quoteReady ? formatPrice(totalShippingFee) : "Pending verification"}
+                    {quoteReady ? formatPrice(totalShippingFee) : t("Pending verification", "যাচাইয়ের অপেক্ষায়")}
                   </span>
                 </div>
                 <div className="border-t border-(--color-border) pt-5">
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-sm font-semibold text-(--color-dark)">
-                      Total
+                      {t("Total", "মোট")}
                     </span>
                     <span className="text-base font-bold text-(--color-dark)">
-                      {quoteReady ? formatPrice(total) : "Pending verification"}
+                      {quoteReady ? formatPrice(total) : t("Pending verification", "যাচাইয়ের অপেক্ষায়")}
                     </span>
                   </div>
                 </div>
@@ -987,8 +988,8 @@ export default function CheckoutView() {
               <p role="status" aria-atomic="true" lang={locale} className="break-words text-sm">
                 {orderSubmitStatus === "loading" ? t("Placing your order…", "আপনার অর্ডার পাঠানো হচ্ছে…") : orderSubmitStatus === "success" ? orderSubmitMessage : ""}
               </p>
-              {quoteLoading ? <p role="status" className="text-sm">Verifying prices and delivery…</p> : null}
-              {quoteError && canQuote ? <div role="alert" className="text-sm text-red-700"><p>We could not verify your checkout total or delivery address.</p><button type="button" className="mt-2 underline" onClick={() => void retryQuote()}>Retry checkout verification</button></div> : null}
+              {quoteLoading ? <p role="status" className="text-sm">{t("Verifying prices and delivery…", "দাম ও ডেলিভারি যাচাই হচ্ছে…")}</p> : null}
+              {quoteError && canQuote ? <div role="alert" className="text-sm text-red-700"><p>{t("We could not verify your checkout total or delivery address.", "মোট দাম বা ডেলিভারির ঠিকানা যাচাই করা যায়নি।")}</p><button type="button" className="mt-2 underline" onClick={() => void retryQuote()}>{t("Retry checkout verification", "আবার যাচাই করুন")}</button></div> : null}
               <button
                 type="button"
                 ref={submitButton}
@@ -1003,14 +1004,14 @@ export default function CheckoutView() {
                 className="flex min-h-[54px] w-full items-center justify-center rounded-full bg-(--color-primary) px-6 text-sm font-semibold text-white transition hover:bg-(--color-primary-dark) disabled:opacity-50 disabled:cursor-not-allowed">
                 <FiShoppingBag className="mr-2" />
                 {isSubmitting || isCheckingStockBeforeSubmit
-                  ? "Placing order..."
+                  ? t("Placing order...", "অর্ডার পাঠানো হচ্ছে…")
                   : recoveryRequest ? t("Retry previous order", "আগের অর্ডারটি আবার চেষ্টা করুন") : t("Place order", "অর্ডার করুন")}
               </button>
 
               <Link
                 href={ROUTES.CART}
                 className="flex min-h-[54px] items-center justify-center rounded-full border border-(--color-primary) bg-(--color-primary-100) px-6 text-sm font-semibold text-(--color-primary) transition hover:bg-(--color-primary) hover:text-(--color-bg)">
-                Back to cart
+                {t("Back to cart", "কার্টে ফিরুন")}
                 <FiChevronRight className="ml-2" />
               </Link>
             </div>
@@ -1019,12 +1020,12 @@ export default function CheckoutView() {
             <div className="mt-5 rounded-[16px] border border-(--color-border) bg-[#f8fafc] px-4 py-4">
               <div className="flex items-center gap-2 mb-3">
                 <FiLock size={14} className="text-(--color-primary) shrink-0" />
-                <span className="text-xs font-semibold text-(--color-dark)">Secure Checkout</span>
+                <span className="text-xs font-semibold text-(--color-dark)">{t("Secure Checkout", "নিরাপদ অর্ডার")}</span>
               </div>
               <div className="space-y-2 text-xs text-(--color-text-muted) leading-5">
-                <p>Your connection is protected with HTTPS.</p>
-                <p>Cash on delivery — no card details needed.</p>
-                <p>Review the product and store return policy before ordering.</p>
+                <p>{t("Your connection is protected with HTTPS.", "সংযোগটি এইচটিটিপিএস দিয়ে সুরক্ষিত।")}</p>
+                <p>{t("Cash on delivery — no card details needed.", "পণ্য হাতে পেয়ে টাকা দিন। কার্ডের তথ্য লাগবে না।")}</p>
+                <p>{t("Review the product and store return policy before ordering.", "অর্ডারের আগে পণ্য ও দোকানের ফেরতের শর্ত দেখে নিন।")}</p>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {[
