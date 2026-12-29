@@ -8,8 +8,8 @@ export function usePostAuthRedirect(fallback: string) {
   const router = useRouter();
   const callback = useSearchParams().get("callbackUrl");
   return useCallback(() => {
-    const relative = callback?.startsWith("/") && !callback.startsWith("//") && !callback.includes("\\");
-    const target = new URL(relative ? callback : fallback, window.location.origin);
+    const path = callback && callback.startsWith("/") && !callback.startsWith("//") && !callback.includes("\\") ? callback : fallback;
+    const target = new URL(path, window.location.origin);
     if (target.origin !== window.location.origin) {
       router.replace(fallback);
       return;
