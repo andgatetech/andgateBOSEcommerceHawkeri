@@ -33,7 +33,7 @@ export default function MobileBottomNav() {
       <div className="flex items-stretch h-16">
         {NAV_ITEMS.map(({ href, icon: Icon, label, isCart }) => {
           const active =
-            href === ROUTES.HOME ? pathname === "/" : pathname.startsWith(href);
+            mounted && (href === ROUTES.HOME ? pathname === "/" : pathname.startsWith(href));
           return (
             <Link prefetch={false}
               key={href}
