@@ -25,6 +25,14 @@ export function merchantLogoError(file?: Pick<File, "type" | "size">, t: (en: st
   return null;
 }
 
-export function merchantCurrency(value: number, locale: "bn" | "en" = "en"): string {
-  return new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD", { style: "currency", currency: "BDT", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+const takaNumber = {
+  bn: new Intl.NumberFormat("bn-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  en: new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+};
+
+export function merchantCurrency(value: number | string | null | undefined, locale: "bn" | "en" = "en"): string {
+  if (value == null || (typeof value === "string" && !value.trim())) return "—";
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "—";
+  return "৳" + takaNumber[locale].format(amount === 0 ? 0 : amount);
 }
