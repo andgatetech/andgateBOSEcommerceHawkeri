@@ -34,7 +34,17 @@ export default function MerchantOrderDetailsPage() {
           <div className="flex justify-between"><dt>{t("Items","পণ্যের মূল্য")}</dt><dd>{merchantCurrency(order.subtotal,locale)}</dd></div>
           <div className="flex justify-between"><dt>{t("Delivery fee","ডেলিভারি খরচ")}</dt><dd>{merchantCurrency(order.shipping_fee,locale)}</dd></div>
           <div className="flex justify-between font-bold"><dt>{t("Total bill","মোট বিল")}</dt><dd>{merchantCurrency(order.total,locale)}</dd></div>
+          <div className="flex justify-between"><dt>{t("Recorded payments", "নথিভুক্ত আদায়")}</dt><dd>{merchantCurrency(order.paid_amount,locale)}</dd></div>
+          <div className="flex justify-between"><dt>{t("Amount due", "বাকি টাকা")}</dt><dd>{merchantCurrency(order.due_amount,locale)}</dd></div>
         </dl>
+        <h2 className="mt-6 font-bold">{t("Collection receipts", "আদায়ের রসিদ")}</h2>
+        {order.receipts?.length ? <ul className="mt-2 divide-y">{order.receipts.map(receipt =>
+          <li className="flex justify-between gap-2 py-2 text-sm" key={receipt.id}>
+            <span>{t("Receipt", "রসিদ")} #{receipt.id.toLocaleString(locale === "bn" ? "bn-BD" : "en-BD")}</span>
+            <span>{merchantCurrency(receipt.amount, locale)}</span>
+          </li>)}</ul> : <p className="mt-2 text-sm">{Array.isArray(order.receipts)
+            ? t("No collection receipts recorded.", "আদায়ের কোনো রসিদ নেই।")
+            : t("Receipt details unavailable.", "রসিদের বিবরণ পাওয়া যায়নি।")}</p>}
       </aside>
     </div>}
   </Container></section>;

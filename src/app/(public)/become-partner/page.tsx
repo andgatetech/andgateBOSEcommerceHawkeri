@@ -16,7 +16,6 @@ import {
   FiShield,
   FiShoppingBag,
   FiSmartphone,
-  FiStar,
   FiZap,
 } from "react-icons/fi";
 import Container from "@/components/shared/Container";
@@ -383,35 +382,6 @@ export default function BecomePartnerPage() {
                 <div key={benefit} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm font-bold">
                   <FiCheckCircle className="h-5 w-5 shrink-0 text-(--color-cta)" />
                   {benefit}
-                </div>
-              ))}
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      <section className="py-12 md:py-16">
-        <Container>
-          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-            <div>
-              <span className="text-sm font-extrabold uppercase tracking-[0.2em] text-(--color-cta-dark)">Partner outcomes</span>
-              <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.04em] text-(--color-primary-900) md:text-[42px]">
-                Success stories ready for future content
-              </h2>
-              <p className="mt-4 text-[15px] leading-7 text-(--color-neutral-dark)">
-                This section is structured for future dynamic case studies, growth metrics, revenue examples, operational improvements, and customer acquisition wins.
-              </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {[
-                ["Revenue growth", "Monthly seller sales lift"],
-                ["Efficiency", "Less manual operation work"],
-                ["Acquisition", "New customer reach"],
-              ].map(([title, text]) => (
-                <div key={title} className="rounded-[20px] border border-(--color-border) bg-white p-5 shadow-[0_14px_34px_rgba(2,58,92,0.06)]">
-                  <FiStar className="h-6 w-6 text-(--color-cta)" />
-                  <h3 className="mt-4 text-lg font-extrabold text-(--color-primary-900)">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-(--color-neutral-dark)">{text}</p>
                 </div>
               ))}
             </div>

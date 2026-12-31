@@ -19,15 +19,15 @@ export default function PrivacyPolicyPage() {
             <p>When you visit our store, register an account, or make a purchase, we collect certain personal information directly from you. This includes your name, email address, shipping address, billing address, and phone number.</p>
 
             <h2 className="text-2xl font-bold text-(--color-primary-dark) mt-8 mb-4">How We Use Your Information</h2>
-            <p>We use the order information that we collect generally to fulfill any orders placed through the Site (including processing your payment information, arranging for shipping, and providing you with invoices and/or order confirmations).</p>
+            <p>We use the order information that we collect generally to fulfill any orders placed through the Site (including arranging for shipping, recording cash-on-delivery collections, and providing invoices and order confirmations).</p>
             <ul>
               <li>Communicate with you regarding your order status.</li>
               <li>Screen our orders for potential risk or fraud.</li>
               <li>When in line with the preferences you have shared with us, provide you with tracking details and targeted product advertisements.</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-(--color-primary-dark) mt-8 mb-4">Data Protection</h2>
-            <p>We implement robust security measures to protect your personal information when you place an order or enter, submit, or access your account details. Payment information is processed through secure gateways and is never stored on our direct servers.</p>
+            <h2 className="text-2xl font-bold text-(--color-primary-dark) mt-8 mb-4">Cash-on-delivery records</h2>
+            <p>Checkout uses cash on delivery. Order records include the payment method, payment status and amounts recorded against the order.</p>
           </div>
         </div>
       </Container>

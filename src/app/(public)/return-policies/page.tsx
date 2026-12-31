@@ -55,7 +55,7 @@ export default function ReturnPoliciesPage() {
             <div>
               <h2 className="text-2xl font-bold text-(--color-primary-dark) mt-0 mb-3">Refund Processing</h2>
               <p className="mb-0 text-(--color-text-muted)">
-                Once we receive and inspect your returned item, we will notify you of the approval or rejection of your refund. If approved, we will initiate a refund to your credit card, mobile banking (bKash/Nagad), or original method of payment within 5-7 business days.
+                Checkout uses cash on delivery. Contact support with your order number and the amount you paid. Support can check your return and confirm the refund decision, method and timing for your order.
               </p>
             </div>
           </div>

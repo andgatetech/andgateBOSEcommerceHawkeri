@@ -1,7 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { FaStoreAlt, FaMoneyBillWave, FaShieldAlt } from 'react-icons/fa';
+import { FaStoreAlt, FaMoneyBillWave, FaReceipt } from 'react-icons/fa';
 import Container from "@/components/shared/Container";
 import { SITE_URL } from "@/lib/site";
 import { ROUTES } from "@/config/routes";
@@ -61,15 +61,15 @@ export default function BecomeVendorPage() {
             <div className="w-16 h-16 bg-blue-50 text-(--color-primary) rounded-2xl flex items-center justify-center mx-auto mb-6 -rotate-3">
               <FaMoneyBillWave size={32} />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Next-Day Payouts</h3>
-            <p className="text-gray-600 text-sm">Don't wait for your hard-earned money. We process vendor settlements in 24-48 business hours.</p>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Payout terms</h3>
+            <p className="text-gray-600 text-sm">Your merchant agreement sets your payout terms. Contact merchant support about a specific settlement.</p>
           </div>
           <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 text-center">
             <div className="w-16 h-16 bg-blue-50 text-(--color-primary) rounded-2xl flex items-center justify-center mx-auto mb-6 rotate-3">
-              <FaShieldAlt size={32} />
+              <FaReceipt size={32} />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Fraud Protection</h3>
-            <p className="text-gray-600 text-sm">State-of-the-art payment gateways and integrated AI to protect you from chargebacks and fraud.</p>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Cash-on-delivery records</h3>
+            <p className="text-gray-600 text-sm">Check delivery status and recorded collections in Merchant Center. Use your bank statement to confirm a payout.</p>
           </div>
         </div>
 
