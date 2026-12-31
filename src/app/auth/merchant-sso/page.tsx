@@ -16,7 +16,8 @@ const destinations: Record<string, string> = {
 
 export default function MerchantSsoPage() {
   const router = useRouter();
-  const token = useSearchParams().get("token");
+  const params = useSearchParams();
+  const token = useRef(params.get("token")).current;
   const dispatch = useDispatch();
   const { t } = useMerchantLocale();
   const started = useRef<string | null>(null);
@@ -25,6 +26,10 @@ export default function MerchantSsoPage() {
   useEffect(() => {
     if (!token || started.current === token) return;
     started.current = token;
+    // Keep the one-time exchange code out of browser history during session setup.
+    const clean = new URL(window.location.href);
+    clean.searchParams.delete("token");
+    window.history.replaceState(window.history.state, "", clean.pathname + clean.search + clean.hash);
     async function exchange() {
       try {
         const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
