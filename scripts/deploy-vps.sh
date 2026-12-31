@@ -22,6 +22,11 @@ mkdir -p /var/www/repositories
 if [[ ! -d "$mirror" ]]; then git clone --mirror "$repo" "$mirror"; fi
 git --git-dir="$mirror" fetch origin "$branch"
 [[ $(git --git-dir="$mirror" rev-parse FETCH_HEAD) == "$sha" ]] || { echo 'SHA must be the remote deployment branch tip.' >&2; exit 2; }
+previous_sha=$(git -C "$current" rev-parse --verify HEAD)
+if ! git --git-dir="$mirror" merge-base --is-ancestor "$previous_sha" "$sha"; then
+  echo "Release refused: candidate $sha does not include running revision $previous_sha. Reconcile the deployment branch first." >&2
+  exit 2
+fi
 if [[ $(git -C "$current" rev-parse HEAD 2>/dev/null || true) == "$sha" ]] && git -C "$current" diff --quiet HEAD; then
   echo "$app already runs $sha"; exit 0
 fi
