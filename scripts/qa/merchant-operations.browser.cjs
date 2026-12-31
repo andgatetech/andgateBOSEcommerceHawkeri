@@ -14,7 +14,7 @@ assert(["localhost", "127.0.0.1"].includes(hostname), "This test needs a local a
     await context.route("**/*", async route => {
       const request = route.request(), url = new URL(request.url()), path = url.pathname;
       if (!["localhost","127.0.0.1"].includes(url.hostname)) return route.abort();
-      if (!path.startsWith("/api/ecommerce/")) return route.continue();
+      if (!path.startsWith("/api/ecommerce/")) return route.continue({headers:{...request.headers(),"x-forwarded-host":"merchant.hawkeri.com"}});
       let data = {items:[]};
       if (path.endsWith("/auth/me")) data = {user:{id:7,name:"Fixture",email:"fixture@example.test"},expires_at:"2099-01-01T00:00:00Z"};
       else if (path.endsWith("/merchant/stores")) data = {items:[{id:441,store_name:"Fixture",slug:"fixture"}]};
@@ -36,7 +36,14 @@ assert(["localhost", "127.0.0.1"].includes(hostname), "This test needs a local a
     await go("courier/cod-reconciliation");
     await page.getByText("যাচাই হয়নি",{exact:true}).waitFor();
     assert.deepEqual(await page.locator("dd").allTextContents(),["১","৳১,০৬০.০০","৳২০০.০০","৳০.০০","যাচাই হয়নি"]);
-    if (process.env.QA_ARTIFACT_DIR) await page.locator("section").filter({has:page.getByRole("heading",{name:"ক্যাশ অন ডেলিভারির হিসাব"})}).last().screenshot({path:process.env.QA_ARTIFACT_DIR+"/cod-after.png"});
+    if (process.env.QA_ARTIFACT_DIR) {
+      await page.screenshot({path:process.env.QA_ARTIFACT_DIR+"/cod-after.png",fullPage:true});
+      await page.getByText("যাচাই হয়নি",{exact:true}).scrollIntoViewIfNeeded();
+      await page.screenshot({path:process.env.QA_ARTIFACT_DIR+"/cod-settlement-viewport.png"});
+    }
+    await page.setViewportSize({width:320,height:640});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "COD at 320px");
+    await page.setViewportSize({width:390,height:844});
     codFails=true;
     await page.reload({waitUntil:"domcontentloaded"});
     await page.getByRole("alert").filter({hasText:"সিওডির হিসাব আনা যায়নি"}).waitFor();
