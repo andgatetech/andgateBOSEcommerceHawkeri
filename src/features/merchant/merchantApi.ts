@@ -25,7 +25,7 @@ export interface MerchantProduct {
 }
 export interface CreateMerchantProductRequest { storeId: number; product_name: string; category_id: number; brand_id?: number; description?: string; price: number; quantity?: number; low_stock_quantity?: number; sku?: string; }
 export interface UpdateMerchantProductRequest extends Partial<Omit<CreateMerchantProductRequest, "storeId">> { storeId: number; productId: number; is_active?: boolean; ecommerce_visible?: boolean; }
-export interface MerchantOrder { id: number; order_number: string; status: string; total: number; payment_status?: string | null; created_at?: string | null; }
+export interface MerchantOrder { allowed_next_statuses?: string[]; id: number; order_number: string; status: string; total: number; payment_status?: string | null; created_at?: string | null; }
 export interface MerchantOrderDetail extends MerchantOrder { subtotal: number; shipping_fee: number; customer?: { name?: string; email?: string; mobile_number?: string }; shipping_address?: { address_line?: string; area?: string; zone?: string; city?: string }; items: Array<{ product_name: string; sku?: string; quantity: number; unit_price: number; subtotal: number }>; }
 export interface MerchantCategory { id: number; name: string; }
 export interface MerchantBrand { id: number; name: string; image_url?: string | null; }
@@ -190,7 +190,7 @@ export const merchantApi = baseApi.injectEndpoints({
     createMerchantIntegrationToken: builder.mutation<{ data: { token: string; name: string; abilities: string[]; expires_at: string } }, { name: string; abilities: string[] }>({ query: (body) => ({ url: "/merchant/integration-tokens", method: "POST", body }) }),
     revokeMerchantIntegrationToken: builder.mutation<void, number>({ query: (token) => ({ url: `/merchant/integration-tokens/${token}`, method: "DELETE" }), invalidatesTags: ["Store"] }),
     saveMerchantCourierCredential: builder.mutation<{ data: unknown }, { storeId: number; provider: string; credentials: Record<string, unknown>; provider_store_id?: string }>({ query: ({ storeId, ...body }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/courier/credentials`, method: "POST", body }) }),
-    getMerchantCodReconciliation: builder.query<{ data: { summary: Record<string, number>; items: Array<Record<string, unknown>> } }, { storeId: number; date_from?: string; date_to?: string }>({ query: ({ storeId, date_from, date_to }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/courier/cod-reconciliation`, params: { store_id: storeId, date_from, date_to } }) }),
+    getMerchantCodReconciliation: builder.query<{ data: { summary: Partial<Record<"shipment_count" | "delivered_cod" | "paid_cod_order_total" | "unmatched_receipts" | "store_receipts_total" | "unsettled_cod", number | null>>; settlement_data_available?: boolean; period?: { from: string; to: string; basis: string }; items: Array<Record<string, unknown>> } }, { storeId: number; date_from?: string; date_to?: string }>({ query: ({ storeId, date_from, date_to }) => ({ url: `${API_ROUTES.ECOMMERCE_MERCHANT.STORES}/${storeId}/courier/cod-reconciliation`, params: { store_id: storeId, date_from, date_to } }) }),
   }),
 });
 
